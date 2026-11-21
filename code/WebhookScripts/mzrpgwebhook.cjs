@@ -647,6 +647,10 @@ setInterval(async () => {
         newEmbed.fields.push({ name: ":warning: Warning", value: "Failed to load one or more images." });
       }
 
+      var textToSend = "`" + outfitName + "` by [" + username + "](https://www.roblox.com/users/" + userId + "/profile) (" + userId + ")"
+      if (payload2.OutfitNum != undefined && payload2.OutfitNum == payload2.MaxNum) {
+        textToSend = "# LAST OUTFIT\n" + textToSend
+      }
 
       var dataToSend = [
         {
@@ -658,7 +662,7 @@ setInterval(async () => {
             Embed: newEmbed,
             Images: imageFiles,
             DeleteImagesAfterSending: false,
-            Text: "`" + outfitName + "` by [" + username + "](https://www.roblox.com/users/" + userId + "/profile) (" + userId + ")",
+            Text: textToSend,
           },
         }
       ];
