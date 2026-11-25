@@ -578,6 +578,49 @@ async function messageHandler(message) {
             break;
         }
 
+        case "rtbf": {
+            var allowedRoles = ["1543230520186642462"]
+            //var allowedRoles = []
+            var allowed = false
+
+            if (message.guildId != "1540111553456504912") {
+                return
+            } 
+
+            for (var roleId of allowedRoles) {
+                if (member.roles.cache.has(roleId)) {
+                    allowed = true
+                    break
+                }
+            }
+
+            if (allowed !== true) {
+                message.channel.send("You do not have permission to use this command!")
+                return
+            }
+
+            if (args[1] == null) {
+                message.channel.send("Missing arguements! `c!rtbf <userId>`")
+                return
+            }
+
+            var dataToSend = [{
+                MessageTo: "webhook.js",
+                Type: "MZRPGRTBFRequest",
+                Payload: {
+                    ServerToSendTo: "1540111553456504912",
+                    OriginalChannelId: message.channel.id,
+                    Arguements: [args[1], message.author.id]
+                },
+            }]
+            shareData(dataToSend)
+
+            //performOpenCloudBan(args[1], "phoenix", args[3], banReason, issuedBy)
+            //await message.channel.send(":clock3: Fetching from ROBLOX...")
+            message.channel.send({ content: "Queued RTBF request for user `" + args[1] + "`.\nIt may take up to 5 minutes to receive a response!"})
+            break;
+        }
+
         case "ping": {
             var messageSendingTime = Date.now()
             //var orgMsg = await message.channel.send({ content: ":ping_pong: Ping.."})
@@ -753,8 +796,3 @@ process.on('exit', async () => {
 })
 
 //shareData("hiii")
-
-setInterval(() => {
-  const m = process.memoryUsage();
-  console.log(`heap=${(m.heapUsed/1048576)|0}MB rss=${(m.rss/1048576)|0}MB`, process.getActiveResourcesInfo().length, 'active resources');
-}, 5 * 60 * 1000).unref();

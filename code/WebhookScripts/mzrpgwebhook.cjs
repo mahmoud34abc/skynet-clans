@@ -157,10 +157,43 @@ function AssetBlockAdd(assetId, discordStuff) {
   })
 }
 
+function RTBFRequest(user, discordStuff) {
+  var id = makeAwaitingResponse(discordStuff, (returnedData) => {
+    var textToSend
+
+    if (returnedData.Success) {
+      textToSend = "<@" + discordStuff[2] + ">; RTBF'ed `" + user + "` successfully. All datastore data for this user is deleted."
+    } else {
+      textToSend = "<@" + discordStuff[2] + ">; an error occured while RTBF'ing `" + user + "`; `" + returnedData.Error.Message + "`"
+    }
+
+    var dataToSend = [
+      {
+        MessageTo: "discordbot.js",
+        Type: "Message",
+        Payload: {
+          ServerToSendTo: discordStuff[0],
+          ChannelToSendTo: discordStuff[1],
+          Message: textToSend,
+        },
+      }
+    ]
+
+    shared.shareData(dataToSend)
+  })
+
+  QueuedMessages.push({
+    gameId: "MZRPG",
+    messageType: "rtbfRequest",
+    payload: { UserId: user, ReturnID: id },
+  })
+}
+
 const gotExports = {
   OutfitDeleteRequest: OutfitDeleteRequest,
   OutfitsLookupRequest: OutfitsLookupRequest,
-  AssetBlockAdd: AssetBlockAdd
+  AssetBlockAdd: AssetBlockAdd,
+  RTBFRequest: RTBFRequest
 }
 
 function sleep(ms) {
@@ -257,6 +290,15 @@ async function webhook(body, response) {
       };
 
       case "outfitDeleteResponse": {
+        //console.log("oi", payload2, QueuedMessages)
+        if (AwaitingResponses.has(payload2.ReturnID)) {
+          AwaitingResponses.get(payload2.ReturnID)(payload2)
+          AwaitingResponses.delete(payload2.ReturnID)
+        }
+        break;
+      };
+
+      case "rtbfResponse": {
         //console.log("oi", payload2, QueuedMessages)
         if (AwaitingResponses.has(payload2.ReturnID)) {
           AwaitingResponses.get(payload2.ReturnID)(payload2)
@@ -502,14 +544,31 @@ async function webhook(body, response) {
 
     if (body.Capabilities["OutfitModerationToolsHOTFIX1"]) {
       var remaining = []
+
       for (const message of QueuedMessages) {
-        if (message.gameId == body.FromGame && currentOutfitOrders < maximumOutfitOrders) {
+        if (message.gameId == body.FromGame && (message.messageType == "outfitDeleteRequest" || message.messageType == "outfitsLookupRequest") && currentOutfitOrders < maximumOutfitOrders) {
           currentOutfitOrders += 1
           makeResponse(true, message.messageType, -1, message.payload)
         } else {
           remaining.push(message)
         }
       }
+
+      QueuedMessages.length = 0
+      QueuedMessages.push(...remaining)
+    }
+
+     if (body.Capabilities["RTBFHandler"]) {
+      var remaining = []
+
+      for (const message of QueuedMessages) {
+        if (message.gameId == body.FromGame && message.messageType == "rtbfRequest") {
+          makeResponse(true, message.messageType, -1, message.payload)
+        } else {
+          remaining.push(message)
+        }
+      }
+
       QueuedMessages.length = 0
       QueuedMessages.push(...remaining)
     }

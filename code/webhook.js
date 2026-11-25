@@ -854,6 +854,16 @@ async function handleSharedData(data) {
         break;
       }
 
+      case "MZRPGRTBFRequest": {
+        var userId = data.Payload.Arguements[0]
+        var serverId = data.Payload.ServerToSendTo
+        var channelId = data.Payload.OriginalChannelId
+        var discordUserId = data.Payload.Arguements[1]
+
+        gotExports.mzrpgwebhook.RTBFRequest(userId, [serverId, channelId, discordUserId], data.Payload.Arguements[2])
+        break;
+      }
+
       case "MZRPGAsseBlockAdd": {
         var assetId = data.Payload.Arguements[0]
         var serverId = data.Payload.ServerToSendTo
