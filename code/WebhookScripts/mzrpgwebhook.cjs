@@ -162,7 +162,7 @@ function RTBFRequest(user, discordStuff) {
     var textToSend
 
     if (returnedData.Success) {
-      textToSend = "<@" + discordStuff[2] + ">; RTBF'ed `" + user + "` successfully. All datastore data for this user is deleted."
+      textToSend = "<@" + discordStuff[2] + ">; RTBF'ed user `" + user + "` successfully. All datastore data for this user is deleted."
     } else {
       textToSend = "<@" + discordStuff[2] + ">; an error occured while RTBF'ing `" + user + "`; `" + returnedData.Error.Message + "`"
     }
