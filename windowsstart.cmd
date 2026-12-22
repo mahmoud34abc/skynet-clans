@@ -12,4 +12,3 @@ if exist .git (
 if exist package.json call npm install
 
 node --env-file=.env start.js
-pause

@@ -873,6 +873,19 @@ async function handleSharedData(data) {
         gotExports.mzrpgwebhook.AssetBlockAdd(assetId, [serverId, channelId, userId])
         break;
       }
+
+      case "GetMZRPGPendingOutfitsCount": {
+        var dataToSend = [
+          {
+            MessageTo: "discordbot.js",
+            Type: "MZRPGPendingOutfitsCountResponse",
+            Payload: { Count: gotExports.mzrpgwebhook.GetPendingOutfitsCount() }
+          }
+        ]
+
+        shareData(dataToSend)
+        break;
+      }
     }
   }
 }

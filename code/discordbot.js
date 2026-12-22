@@ -12,6 +12,7 @@ const botPrefix = "c!"
 
 var brokenTyping = false
 var brokenTypingInterval = null
+var currentMZRPGPendingOutfitsCount = 0
 
 function getStackTrace() {
   var stack;
@@ -648,23 +649,33 @@ async function messageHandler(message) {
             var robloxPing = response.Payload.Ping
             //console.log("got roblox api ping")
 
-            var DiscordPingLine
-            var RobloxPingLine
-            var FrameworkPingLine
+            var DiscordPingLine = ""
+            var RobloxPingLine = ""
+            var FrameworkPingLine = ""
+
+            if (message.guild.id == "1540111553456504912") {
+                dataToSend = [{
+                    MessageTo: "webhook.js",
+                    Type: "GetMZRPGPendingOutfitsCount"
+                }]
+                shareData(dataToSend)
+                await WaitForMessage("MZRPGPendingOutfitsCountResponse")
+                DiscordPingLine += ":shirt: Pending Outfit Notifs, Sync Requests: `" + currentMZRPGPendingOutfitsCount + "`\n\n"
+            }
 
             if (validPing) {
-                DiscordPingLine = ":globe_with_meridians: Discord Ping: `" + (messageReceivedTime - messageSendingTime) + "ms`"
+                DiscordPingLine += ":globe_with_meridians: Discord Ping: `" + (messageReceivedTime - messageSendingTime) + "ms`"
             } else {
-                DiscordPingLine = ":x: **Discord Ping:** `Failed; Timeout after 5s`"
+                DiscordPingLine += ":x: **Discord Ping:** `Failed; Timeout after 5s`"
             }
 
             if (response.Payload.Success) {
-                RobloxPingLine = ":video_game: Roblox API Ping: `" + robloxPing + "`"
+                RobloxPingLine += ":video_game: Roblox API Ping: `" + robloxPing + "`"
             } else {
-                RobloxPingLine = ":x: **Roblox API Ping:** `" + robloxPing + "`"
+                RobloxPingLine += ":x: **Roblox API Ping:** `" + robloxPing + "`"
             }
 
-            FrameworkPingLine = ":gear: Framework Ping: `" + (frameworkReceivedTime - frameworkSendingTime) + "ms`"
+            FrameworkPingLine += ":gear: Framework Ping: `" + (frameworkReceivedTime - frameworkSendingTime) + "ms`"
             message.channel.send({ content: ":ping_pong: ..Pong!\n\n" + DiscordPingLine + "\n" + RobloxPingLine + "\n" + FrameworkPingLine + "\n-# Hosting on: " + process.env.HOSTING })
             break;
         }
@@ -778,6 +789,11 @@ async function handleSharedData(data) {
                 var channel = await guild.channels.fetch(channelId);
 
                 await channel.send({ content: messageString });
+                break;
+            }
+
+            case "GetMZRPGPendingOutfitsCount": {
+                
                 break;
             }
         }

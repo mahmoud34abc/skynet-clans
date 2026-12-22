@@ -193,7 +193,10 @@ const gotExports = {
   OutfitDeleteRequest: OutfitDeleteRequest,
   OutfitsLookupRequest: OutfitsLookupRequest,
   AssetBlockAdd: AssetBlockAdd,
-  RTBFRequest: RTBFRequest
+  RTBFRequest: RTBFRequest,
+  GetPendingOutfitsCount: function () {
+    return pendingNewOutfits.length + pendingSyncingRequests.MZRPG.length + pendingSyncingRequests.MZRPGTEMP.length + pendingSyncingResponses.MZRPG.length + pendingSyncingResponses.MZRPGTEMP.length
+  }
 }
 
 function sleep(ms) {
