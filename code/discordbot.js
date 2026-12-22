@@ -793,7 +793,7 @@ async function handleSharedData(data) {
             }
 
             case "GetMZRPGPendingOutfitsCount": {
-                
+                currentMZRPGPendingOutfitsCount = data.Payload.Count
                 break;
             }
         }
