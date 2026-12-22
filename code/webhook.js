@@ -440,47 +440,87 @@ async function performOpenCloudBan(userId, gameName, banType, banReason, issuedB
   openCloudFunction("PATCH", requestPath, requestBody, callbackFunction)
 }
 
-async function loadRobloxImageOfAsset(assetId) {
-  if (catalogItemImageCache.has(assetId)) {
-    return { success: true, pathToFile: catalogItemImageCache.get(assetId), cached: true };
-  }
+async function fetchThumbnailUrls(assetIds) {
+  const urls = new Map();
+  let remaining = [...assetIds];
 
-  for (let attempt = 0; attempt <= 3; attempt++) {
-    var options = { ...commonWebRequestOptions }
-    options.hostname = "thumbnails.roblox.com"
-    options.path = "/v1/assets?assetIds=" + assetId + "&size=" + imageSize + "x" + imageSize + "&format=png&isCircular=false"
+  for (let attempt = 0; attempt <= 3 && remaining.length > 0; attempt++) {
+    const options = {
+      ...commonWebRequestOptions,
+      hostname: "thumbnails.roblox.com",
+      path: `/v1/assets?assetIds=${remaining.join(",")}&size=${imageSize}x${imageSize}&format=Png&isCircular=false`
+    };
 
     const { success, statusCode, data, response } = await webRequest(options, null);
+    const backoffMs = Math.min(1000 * 2 ** attempt, 10000);
 
-    if (statusCode === 429 && attempt < 3) {
-      const retryHeader = response?.headers?.['retry-after'];
-      const retryAfterSec = Number(retryHeader);
-
-      const exponentialBackoffMs = Math.min(1000 * (2 ** attempt), 10000);
-      const delayMs = Number.isFinite(retryAfterSec)
-        ? (retryAfterSec * 1000) + 500
-        : exponentialBackoffMs;
-
-      await sleep(delayMs);
+    if (statusCode === 429) {
+      if (attempt === 3) break;
+      const retryAfter = Number(response?.headers?.["retry-after"]);
+      await sleep(retryAfter > 0 ? retryAfter * 1000 + 500 : backoffMs);
       continue;
     }
 
-    if (!success || statusCode !== 200 || !data?.data?.[0]?.imageUrl) {
-      return { success: false, pathToFile: null, cached: false };
+    if (!success || statusCode !== 200 || !Array.isArray(data?.data)) break;
+
+    const pending = [];
+    for (const item of data.data) {
+      const id = String(item.targetId);
+      if (item.state === "Completed" && item.imageUrl) urls.set(id, item.imageUrl);
+      else if (item.state === "Pending") pending.push(id);
     }
 
-    const imageUrl = data.data[0].imageUrl;
+    remaining = pending;
+    if (remaining.length > 0 && attempt < 3) await sleep(backoffMs);
+  }
 
-    try {
-      const filePath = await downloadFileTo(imageUrl, `${assetId}.png`);
-      catalogItemImageCache.set(assetId, filePath);
-      return { success: true, pathToFile: filePath, cached: false };
-    } catch (err) {
-      console.warn('Failed to download image:', err);
-      return { success: false, pathToFile: null, cached: false };
+  return urls;
+}
+
+async function loadRobloxImagesOfAssets(assetIds, limit = 10) {
+  const ids = [...new Set(assetIds.map(String))].filter(id => /^[1-9]\d*$/.test(id));
+  const uncached = ids.filter(id => !catalogItemImageCache.has(id));
+
+  const urls = new Map();
+  for (let i = 0; i < uncached.length; i += 100) {
+    const batch = await fetchThumbnailUrls(uncached.slice(i, i + 100));
+    for (const [id, url] of batch) urls.set(id, url);
+  }
+
+  const files = [];
+  let failed = false;
+  let next = 0;
+
+  while (files.length < limit && next < ids.length) {
+    const chunk = ids.slice(next, next + Math.min(5, limit - files.length));
+    next += chunk.length;
+
+    const results = await Promise.all(chunk.map(async id => {
+      if (catalogItemImageCache.has(id)) return catalogItemImageCache.get(id);
+      if (!urls.has(id)) return null;
+      try {
+        const filePath = await downloadFileTo(urls.get(id), `${id}.png`);
+        catalogItemImageCache.set(id, filePath);
+        return filePath;
+      } catch (err) {
+        console.warn(`Failed to download image ${id}:`, err);
+        return null;
+      }
+    }));
+
+    for (const filePath of results) {
+      if (filePath) files.push(filePath);
+      else failed = true;
     }
   }
-  return { success: false, pathToFile: null, cached: false };
+
+  return { files, failed, requested: uncached.length > 0 };
+}
+
+async function loadRobloxImageOfAsset(assetId) {
+  const cached = catalogItemImageCache.has(String(assetId));
+  const { files } = await loadRobloxImagesOfAssets([assetId], 1);
+  return { success: files.length > 0, pathToFile: files[0] ?? null, cached };
 }
 
 const sharedTable = {
@@ -495,6 +535,7 @@ const sharedTable = {
   performOpenCloudBan: performOpenCloudBan,
   performOpenCloudViewBan: performOpenCloudViewBan,
   loadRobloxImageOfAsset: loadRobloxImageOfAsset,
+  loadRobloxImagesOfAssets: loadRobloxImagesOfAssets,
   addToCacheUsernameByUserID: (userId, userName) => {
     robloxUsernameByUserIDCache.set(String(userId), String(userName))
     robloxUserIDByUsernameCache.set(String(userName), userId)

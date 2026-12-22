@@ -642,27 +642,16 @@ setInterval(async () => {
       var text = "";
       var brokenLoop = false;
 
-      var imageFiles = [];
-      var appendedImages = 0;
-      var imageLoadingFailed = false;
-
       shared.addToCacheUsernameByUserID(userId, username);
       shared.addToCacheUserIDByUsername(username, userId);
 
-      for (var [key, value] of Object.entries(assets)) {
-        var { success, pathToFile, cached } = await shared.loadRobloxImageOfAsset(value[1], ".temp/");
-        if (success) {
-          imageFiles.push(pathToFile);
-          appendedImages += 1;
-          if (appendedImages >= 10) break;
-        } else {
-          imageLoadingFailed = true;
-        }
+      const {
+        files: imageFiles,
+        failed: imageLoadingFailed,
+        requested
+      } = await shared.loadRobloxImagesOfAssets(Object.values(assets).map(v => v[1]));
 
-        if (!cached) {
-          await sleep(1000);
-        }
-      }
+      if (requested) await sleep(1000);
 
       for (var [key, value] of Object.entries(assets)) {
         var tempText = text + "- [" + value[0] + "](https://www.roblox.com/catalog/" + value[1] + "/)\n";
@@ -739,7 +728,7 @@ setInterval(async () => {
   } finally {
     loopIsBusy = false;
   }
-}, 1000 * 1);
+}, 100);
 
 module.exports = {
   init: init,
