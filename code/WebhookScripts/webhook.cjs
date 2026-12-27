@@ -209,13 +209,13 @@ async function webhook(body, response) {
           }
 
           case "anticheatlogging": {
-            var timestart = Date.now()
             var modcallpayload = payload2.payload
             var game = modcallpayload.game //used to indicate the game
             var userId = modcallpayload.userId
             var username = modcallpayload.username
             var caseNum = modcallpayload.case
             var reason = modcallpayload.reason
+            var extras = modcallpayload.extras
             //var reportdetails = modcallpayload.reportdetails //which mod joined
 
             var gamename
@@ -230,7 +230,7 @@ async function webhook(body, response) {
 
 
             var newEmbed = {
-              ["title"]: ":hammer: Anticheat Ban",
+              ["title"]: ":hammer: Anticheat Log",
               ["thumbnail"]: await shared.getRobloxAvatarPic(userId, 150, "avatar-headshot"),
               ["footer"]: defaultFooter,
               ["color"]: 0x600080,
@@ -241,7 +241,7 @@ async function webhook(body, response) {
                 { name: ":notepad_spiral: Reason", value: reason, inline: true },
               ]
             }
-
+            
             var dataToSend = [
               {
                 MessageTo: "discordbot.js",
@@ -256,6 +256,19 @@ async function webhook(body, response) {
             ]
 
             shared.shareData(dataToSend)
+
+            if (extras != null && extras != undefined) {
+              var extraLogs = extras.logs
+              var customColor = extras.customColor
+
+              newEmbed.fields.push({ name: ":floppy_disk: Console Logs", value: extraLogs })
+              newEmbed.color = customColor != null && customColor != undefined ? customColor : 0x600080
+              dataToSend[0].Payload.ServerToSendTo = "719673864111652936"
+              dataToSend[0].Payload.ChannelToSendTo = "1400985463162142832"
+              setTimeout(() => {
+                shared.shareData(dataToSend)
+              }, 1000)
+            }
             break;
           }
 
