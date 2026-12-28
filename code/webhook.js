@@ -18,7 +18,7 @@ const { httpGet, httpRequest, setDefaultRequestOptions } = require('./Modules/we
 var tempPath = path.resolve(".temp")
 var imageSize = process.env.USEHIGHQUALITYIMAGES == "true" ? 420 : 150
 var cacheSizeMB = Number(process.env.CACHESIZEMB)
-if (cacheSizeMB == NaN) {
+if (isNaN(cacheSizeMB)) {
   cacheSizeMB = 512
 }
 
@@ -741,10 +741,10 @@ async function handleSharedData(data) {
               duration = "Permanent"
             }
 
-            var embed = null
+            let embed
 
             //console.log(isBanned)
-            var userName
+            let userName
 
             if (getUserType(userId) == "userName") {
               userName = userId

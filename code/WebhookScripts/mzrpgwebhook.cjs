@@ -226,8 +226,8 @@ async function webhook(body, response) {
 
   var payload = body.payload //requests will be sent every 2 seconds, so they'll be in a dictionary called payload
 
-  for (var [, value] of Object.entries(payload)) {
-    var payload2 = value.payload
+  for (const [, value] of Object.entries(payload)) {
+    const payload2 = value.payload
     switch (value.requestType) {
       case "heartbeat": {
         makeResponse(true, "", value.id, {})
@@ -235,7 +235,7 @@ async function webhook(body, response) {
       }
 
       case "serverSyncRequest": {
-        var newSyncRequest = {
+        const newSyncRequest = {
           UserId: payload2.UserId,
           Outfits: payload2.Outfits,
           ToGame: payload2.ToGame,
@@ -330,28 +330,22 @@ async function webhook(body, response) {
             var reportedusername
             var reporteduserid
             var gamename
-            var gamekeyname
-            var gameid
+            //var gamekeyname
+            //var gameid
 
-            for (var [key, value] of Object.entries(reportinguser)) {
+            for (const [key, value] of Object.entries(reportinguser)) {
               reportingusername = value
               reportinguserid = key
             }
 
-            for (var [key, value] of Object.entries(reporteduser)) {
+            for (const [key, value] of Object.entries(reporteduser)) {
               reportedusername = value
               reporteduserid = key
             }
 
-            for (var [key, value] of Object.entries(game)) {
+            for (const value of Object.values(game)) {
               gamename = value
-              gamekeyname = key
-            }
-
-            switch (gamekeyname) {
-              case "MZRPG":
-                gameid = "70998903613713"
-                break;
+              //gamekeyname = key
             }
 
             shared.addToCacheUsernameByUserID(reporteduserid, reportedusername);
@@ -399,23 +393,22 @@ async function webhook(body, response) {
           }
 
           case "logging": {
-            var timestart = Date.now()
-            var modcallpayload = payload2.payload
-            var game = modcallpayload.game //used to indicate the game
-            var commands = modcallpayload.commands
-            var jobid = modcallpayload.jobid
+            const modcallpayload = payload2.payload
+            const game = modcallpayload.game //used to indicate the game
+            const commands = modcallpayload.commands
+            const jobid = modcallpayload.jobid
             //var reportdetails = modcallpayload.reportdetails //which mod joined
 
             var text = ""
-            var gamename
-            var gameid
+            let gamename
+            //var gameid
 
-            for (var [, value] of Object.entries(game)) {
+            for (const [, value] of Object.entries(game)) {
               gamename = value
             }
 
             var brokenLoop = -1
-            for (var [key, value] of Object.entries(commands)) {
+            for (const [key, value] of Object.entries(commands)) {
               var playerName = value[0]
               if ((playerName == null || playerName == undefined || playerName == "") && value[2] != null && value[2] != undefined) {
                 playerName = await shared.getRobloxUsername(value[2])
@@ -435,7 +428,7 @@ async function webhook(body, response) {
             //}
 
 
-            var newEmbed = {
+            const newEmbed = {
               ["title"]: ":minidisc: Logs",
               ["footer"]: defaultFooter,
               ["color"]: 0x006080,
@@ -454,7 +447,7 @@ async function webhook(body, response) {
               ]
             }
 
-            var dataToSend = [
+            const dataToSend = [
               {
                 MessageTo: "discordbot.js",
                 Type: "Embed",
@@ -471,19 +464,19 @@ async function webhook(body, response) {
           }
 
           case "anticheatlogging": {
-            var modcallpayload = payload2.payload
-            var game = modcallpayload.game //used to indicate the game
-            var userId = modcallpayload.userId
-            var username = modcallpayload.username
-            var caseNum = modcallpayload.case
-            var reason = modcallpayload.reason
-            var extras = modcallpayload.extras
+            const modcallpayload = payload2.payload
+            const game = modcallpayload.game //used to indicate the game
+            const userId = modcallpayload.userId
+            const username = modcallpayload.username
+            const caseNum = modcallpayload.case
+            const reason = modcallpayload.reason
+            const extras = modcallpayload.extras
             //var reportdetails = modcallpayload.reportdetails //which mod joined
 
-            var gamename
-            var gameid
+            let gamename
+            //var gameid
 
-            for (var [, value] of Object.entries(game)) {
+            for (const [, value] of Object.entries(game)) {
               gamename = value
             }
 
@@ -491,11 +484,11 @@ async function webhook(body, response) {
             shared.addToCacheUserIDByUsername(username, userId);
 
 
-            var newEmbed = {
+            const newEmbed = {
               ["title"]: ":hammer: Anticheat Log",
               ["thumbnail"]: await shared.getRobloxAvatarPic(userId, 150, "avatar-headshot"),
               ["footer"]: defaultFooter,
-              ["color"]: 0x600080,
+              ["color"]: extras?.customColor ?? 0x600080,
               ["description"]: "From: " + gamename,
               ["fields"]: [
                 { name: ":name_badge: User", value: "**[" + username + "](https://www.roblox.com/users/" + userId + "/profile)** (" + userId + ")" },
@@ -504,7 +497,7 @@ async function webhook(body, response) {
               ]
             }
 
-            var dataToSend = [
+            const dataToSend = [
               {
                 MessageTo: "discordbot.js",
                 Type: "Embed",
@@ -577,7 +570,7 @@ async function webhook(body, response) {
     }
 
     if (body.Capabilities["RTBFHandler"]) {
-      var remaining = []
+      let remaining = []
 
       for (const message of QueuedMessages) {
         if (message.gameId == body.FromGame && message.messageType == "rtbfRequest") {
@@ -668,7 +661,7 @@ setInterval(async () => {
 
       if (requested) await sleep(1000);
 
-      for (var [key, value] of Object.entries(assets)) {
+      for (const value of Object.values(assets)) {
         var tempText = text + "- [" + value[0] + "](https://www.roblox.com/catalog/" + value[1] + "/)\n";
         if (tempText.length > 1024) {
           brokenLoop = true;

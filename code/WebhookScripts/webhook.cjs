@@ -46,34 +46,34 @@ async function webhook(body, response) {
         switch (requesttype) {
           case "modcall": {
             //console.log(payload)       
-            var modcallpayload = payload2.payload
-            var reporteduser = modcallpayload.reporteduser //the user that as reported
-            var reportinguser = modcallpayload.reportinguser //the user that reported
-            var reportreason = modcallpayload.reportreason //the reason for reporting
-            var isFlagged = modcallpayload.isFlagged
-            var game = modcallpayload.game //used to indicate the game
-            var jobid = modcallpayload.jobid
-            var suspicionpercent = modcallpayload.suspicionpercent
-            //var reportdetails = modcallpayload.reportdetails //which mod joined
-            var reportingusername
-            var reportinguserid
-            var reportedusername
-            var reporteduserid
-            var gamename
-            var gamekeyname
-            var gameid
+            const modcallpayload = payload2.payload
+            const reporteduser = modcallpayload.reporteduser //the user that as reported
+            const reportinguser = modcallpayload.reportinguser //the user that reported
+            const reportreason = modcallpayload.reportreason //the reason for reporting
+            const isFlagged = modcallpayload.isFlagged
+            const game = modcallpayload.game //used to indicate the game
+            const jobid = modcallpayload.jobid
+            const suspicionpercent = modcallpayload.suspicionpercent
+            //const reportdetails = modcallpayload.reportdetails //which mod joined
+            let reportingusername
+            let reportinguserid
+            let reportedusername
+            let reporteduserid
+            let gamename
+            let gamekeyname
+            let gameid
 
-            for (var [key, value] of Object.entries(reportinguser)) {
+            for (const [key, value] of Object.entries(reportinguser)) {
               reportingusername = value
               reportinguserid = key
             }
 
-            for (var [key, value] of Object.entries(reporteduser)) {
+            for (const [key, value] of Object.entries(reporteduser)) {
               reportedusername = value
               reporteduserid = key
             }
 
-            for (var [key, value] of Object.entries(game)) {
+            for (const [key, value] of Object.entries(game)) {
               gamename = value
               gamekeyname = key
             }
@@ -137,29 +137,29 @@ async function webhook(body, response) {
           }
 
           case "logging": {
-            var timestart = Date.now()
-            var modcallpayload = payload2.payload
-            var game = modcallpayload.game //used to indicate the game
-            var commands = modcallpayload.commands
-            var jobid = modcallpayload.jobid
+            //const timestart = Date.now()
+            const modcallpayload = payload2.payload
+            const game = modcallpayload.game //used to indicate the game
+            const commands = modcallpayload.commands
+            const jobid = modcallpayload.jobid
             //var reportdetails = modcallpayload.reportdetails //which mod joined
 
-            var text = ""
-            var gamename
-            var gameid
+            let text = ""
+            let gamename
+            //let gameid
 
-            for (var [, value] of Object.entries(game)) {
+            for (const value of Object.values(game)) {
               gamename = value
             }
 
-            var brokenLoop = -1
-            for (var [key, value] of Object.entries(commands)) {
-              var playerName = value[0]
+            let brokenLoop = -1
+            for (const [key, value] of Object.entries(commands)) {
+              let playerName = value[0]
               if ((playerName == null || playerName == undefined || playerName == "") && value[2] != null && value[2] != undefined) {
                 playerName = await shared.getRobloxUsername(value[2])
               }
 
-              var tempText = text + "**[" + playerName + "]** " + value[1] + "\n"
+              let tempText = text + "**[" + playerName + "]** " + value[1] + "\n"
               if (tempText.length > 1024) {
                 brokenLoop = key
                 break;
@@ -173,7 +173,7 @@ async function webhook(body, response) {
             //}
 
 
-            var newEmbed = {
+            const newEmbed = {
               ["title"]: ":minidisc: Logs",
               ["footer"]: defaultFooter,
               ["color"]: 0x006080,
@@ -192,7 +192,7 @@ async function webhook(body, response) {
               ]
             }
 
-            var dataToSend = [
+            const dataToSend = [
               {
                 MessageTo: "discordbot.js",
                 Type: "Embed",
@@ -209,19 +209,19 @@ async function webhook(body, response) {
           }
 
           case "anticheatlogging": {
-            var modcallpayload = payload2.payload
-            var game = modcallpayload.game //used to indicate the game
-            var userId = modcallpayload.userId
-            var username = modcallpayload.username
-            var caseNum = modcallpayload.case
-            var reason = modcallpayload.reason
-            var extras = modcallpayload.extras
+            const modcallpayload = payload2.payload
+            const game = modcallpayload.game //used to indicate the game
+            const userId = modcallpayload.userId
+            const username = modcallpayload.username
+            const caseNum = modcallpayload.case
+            const reason = modcallpayload.reason
+            const extras = modcallpayload.extras
             //var reportdetails = modcallpayload.reportdetails //which mod joined
 
-            var gamename
-            var gameid
+            let gamename
+            //let gameid
 
-            for (var [, value] of Object.entries(game)) {
+            for (const [, value] of Object.entries(game)) {
               gamename = value
             }
 
@@ -229,11 +229,11 @@ async function webhook(body, response) {
             shared.addToCacheUserIDByUsername(username, userId);
 
 
-            var newEmbed = {
+            const newEmbed = {
               ["title"]: ":hammer: Anticheat Log",
               ["thumbnail"]: await shared.getRobloxAvatarPic(userId, 150, "avatar-headshot"),
               ["footer"]: defaultFooter,
-              ["color"]: 0x600080,
+              ["color"]: extras?.customColor ?? 0x600080,
               ["description"]: "From: " + gamename,
               ["fields"]: [
                 { name: ":name_badge: User", value: "**[" + username + "](https://www.roblox.com/users/" + userId + "/profile)** (" + userId + ")" },
@@ -241,8 +241,8 @@ async function webhook(body, response) {
                 { name: ":notepad_spiral: Reason", value: reason, inline: true },
               ]
             }
-            
-            var dataToSend = [
+
+            const dataToSend = [
               {
                 MessageTo: "discordbot.js",
                 Type: "Embed",
@@ -275,27 +275,27 @@ async function webhook(body, response) {
           }
 
           case "suspicion": {
-            var modcallpayload = payload2.payload
-            var reporteduser = modcallpayload.reporteduser //the user that as reported
-            var suspicionpercent = modcallpayload.suspicionpercent
-            var suspiciondetails = modcallpayload.suspiciondetails
-            var game = modcallpayload.game //used to indicate the game
-            var jobid = modcallpayload.jobid
+            const modcallpayload = payload2.payload
+            const reporteduser = modcallpayload.reporteduser //the user that as reported
+            const suspicionpercent = modcallpayload.suspicionpercent
+            const suspiciondetails = modcallpayload.suspiciondetails
+            const game = modcallpayload.game //used to indicate the game
+            const jobid = modcallpayload.jobid
             //var reportdetails = modcallpayload.reportdetails //which mod joined
 
-            var reportedusername
-            var reporteduserid
-            var gamename
-            var gamekeyname
-            var gameid
+            let reportedusername
+            let reporteduserid
+            let gamename
+            let gamekeyname
+            let gameid
 
 
-            for (var [key, value] of Object.entries(reporteduser)) {
+            for (const [key, value] of Object.entries(reporteduser)) {
               reportedusername = value
               reporteduserid = key
             }
 
-            for (var [key, value] of Object.entries(game)) {
+            for (const [key, value] of Object.entries(game)) {
               gamename = value
               gamekeyname = key
             }
@@ -317,7 +317,7 @@ async function webhook(body, response) {
             shared.addToCacheUsernameByUserID(reporteduserid, reportedusername);
             shared.addToCacheUserIDByUsername(reportedusername, reporteduserid);
 
-            var newEmbed = {
+            const newEmbed = {
               ["title"]: ":loudspeaker: Suspicion Report",
               ["footer"]: defaultFooter,
               ["image"]: await shared.getRobloxAvatarPic(reporteduserid, imageSize, "avatar"),
@@ -335,7 +335,7 @@ async function webhook(body, response) {
               ]
             }
 
-            var dataToSend = [
+            const dataToSend = [
               {
                 MessageTo: "discordbot.js",
                 Type: "Embed",

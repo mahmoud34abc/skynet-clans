@@ -13,7 +13,7 @@ const codeFolder = join(__dirname, 'code');
 
 const shouldRunNgrok = process.env.USENGROK == "true";
 const platform = process.env.PLATFORM
-var port = process.env.PORT 
+var port = process.env.PORT
 if (port == null || port == undefined) {
   port = 3000
 }
@@ -22,11 +22,11 @@ const restartDelay = 500; //500ms
 var stopRestarting = false;
 
 const COLORS = {
-  reset:   '\x1b[0m',
-  red:     '\x1b[31m',
-  yellow:  '\x1b[33m',
-  cyan:    '\x1b[36m',
-  green:   '\x1b[32m',
+  reset: '\x1b[0m',
+  red: '\x1b[31m',
+  yellow: '\x1b[33m',
+  cyan: '\x1b[36m',
+  green: '\x1b[32m',
   magenta: '\x1b[35m',
 };
 
@@ -83,7 +83,7 @@ async function spawnScript(filePath) {
   const prefix = `${scriptColor}[${scriptName}]${COLORS.reset}`;
 
   console.log(`Starting script: ${scriptName}`);
-  
+
   const envPath = path.resolve(__dirname, '.env');
 
   const child = fork(filePath, [], {
@@ -122,10 +122,10 @@ async function spawnScript(filePath) {
 
   child.on('exit', (code, signal) => {
     console.log(`Script ${scriptName} exited with code ${code} (signal: ${signal})`);
-    
+
     scheduleRestart(processes[scriptName]);
     //if (code !== 0) { // Only restart if non-clean exit
-      
+
     //} else {
     //  processes.delete(child.scriptName);
     //}
@@ -170,7 +170,7 @@ async function scheduleRestart(child) {
 
   child.restarts++;
   console.log(`Restarting ${child.scriptName} (attempt ${child.restarts}) in ${restartDelay}ms`);
-  
+
   setTimeout(() => {
     processes[child.scriptName] = null
     spawnScript(child.filePath);
@@ -200,18 +200,18 @@ async function startNgrok() {
   if (shouldRunNgrok) {
     //Start ngrok
 
-    switch(platform) {
+    switch (platform) {
       case "Windows":
-        ngrok = spawn(path.resolve('./ngrokwin.exe'), ['http','--url=' + process.env.NGROK_URL, String(port), '--pooling-enabled'])
-      break;
-      
+        ngrok = spawn(path.resolve('./ngrokwin.exe'), ['http', '--url=' + process.env.NGROK_URL, String(port), '--pooling-enabled'])
+        break;
+
       case "Linux":
         execSync('chmod u+x ./ngroklinux');
-        ngrok = spawn(path.resolve('./ngroklinux'), ['http','--url=' + process.env.NGROK_URL, port, '--pooling-enabled'])
-      break;
+        ngrok = spawn(path.resolve('./ngroklinux'), ['http', '--url=' + process.env.NGROK_URL, port, '--pooling-enabled'])
+        break;
     }
 
-    
+
     ngrok.stdout.on('data', (data) => {
       console.log(`Output: ${data}`);
     });
@@ -245,7 +245,7 @@ process.on('exit', () => {
       console.error(`Error killing ngrok:`, e);
     }
   }
-  
+
   for (const [scriptName] of Object.entries(processes)) {
     try {
       // Check if process still exists before killing

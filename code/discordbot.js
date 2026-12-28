@@ -15,17 +15,17 @@ var brokenTypingInterval = null
 var currentMZRPGPendingOutfitsCount = 0
 
 function getStackTrace() {
-  var stack;
+    var stack;
 
-  try {
-    throw new Error('');
-  }
-  catch (error) {
-    stack = error.stack || '';
-  }
+    try {
+        throw new Error('');
+    }
+    catch (error) {
+        stack = error.stack || '';
+    }
 
-  stack = stack.split('\n').map(function (line) { return line.trim(); });
-  return stack.splice(stack[0] == 'Error' ? 2 : 1);
+    stack = stack.split('\n').map(function (line) { return line.trim(); });
+    return stack.splice(stack[0] == 'Error' ? 2 : 1);
 }
 
 function getClient() {
@@ -433,14 +433,14 @@ async function messageHandler(message) {
             break;
         }
 
-         case "deleteoutfit": {
+        case "deleteoutfit": {
             var allowedRoles = ["1543230108125372557"]
             //var allowedRoles = []
             var allowed = false
 
             if (message.guildId != "1540111553456504912") {
                 return
-            } 
+            }
 
             for (var roleId of allowedRoles) {
                 if (member.roles.cache.has(roleId)) {
@@ -472,7 +472,7 @@ async function messageHandler(message) {
 
             //performOpenCloudBan(args[1], "phoenix", args[3], banReason, issuedBy)
             //await message.channel.send(":clock3: Fetching from ROBLOX...")
-            message.channel.send({ content: "Queued delete for `" + args[1] + "`, it may take up to 5 minutes to receive a response!"})
+            message.channel.send({ content: "Queued delete for `" + args[1] + "`, it may take up to 5 minutes to receive a response!" })
             break;
         }
 
@@ -483,7 +483,7 @@ async function messageHandler(message) {
 
             if (message.guildId != "1540111553456504912") {
                 return
-            } 
+            }
 
             for (var roleId of allowedRoles) {
                 if (member.roles.cache.has(roleId)) {
@@ -527,7 +527,7 @@ async function messageHandler(message) {
 
             //performOpenCloudBan(args[1], "phoenix", args[3], banReason, issuedBy)
             //await message.channel.send(":clock3: Fetching from ROBLOX...")
-            message.channel.send({ content: "Queued outfits lookup for user `" + args[1] + "` with `ownedOutfitsOnly` set to `" + ownedOutfitsOnly + "`.\nIt may take up to 5 minutes to receive a response!"})
+            message.channel.send({ content: "Queued outfits lookup for user `" + args[1] + "` with `ownedOutfitsOnly` set to `" + ownedOutfitsOnly + "`.\nIt may take up to 5 minutes to receive a response!" })
             break;
         }
 
@@ -543,7 +543,7 @@ async function messageHandler(message) {
 
             if (message.guildId != "1540111553456504912") {
                 return
-            } 
+            }
 
             for (var roleId of allowedRoles) {
                 if (member.roles.cache.has(roleId)) {
@@ -575,7 +575,7 @@ async function messageHandler(message) {
 
             //performOpenCloudBan(args[1], "phoenix", args[3], banReason, issuedBy)
             //await message.channel.send(":clock3: Fetching from ROBLOX...")
-            message.channel.send({ content: "Queued asset block for `" + args[1] + "`, it may take up to 5 minutes to receive a response!"})
+            message.channel.send({ content: "Queued asset block for `" + args[1] + "`, it may take up to 5 minutes to receive a response!" })
             break;
         }
 
@@ -586,7 +586,7 @@ async function messageHandler(message) {
 
             if (message.guildId != "1540111553456504912") {
                 return
-            } 
+            }
 
             for (var roleId of allowedRoles) {
                 if (member.roles.cache.has(roleId)) {
@@ -618,7 +618,7 @@ async function messageHandler(message) {
 
             //performOpenCloudBan(args[1], "phoenix", args[3], banReason, issuedBy)
             //await message.channel.send(":clock3: Fetching from ROBLOX...")
-            message.channel.send({ content: "Queued RTBF request for user `" + args[1] + "`.\nIt may take up to 5 minutes to receive a response!"})
+            message.channel.send({ content: "Queued RTBF request for user `" + args[1] + "`.\nIt may take up to 5 minutes to receive a response!" })
             break;
         }
 
@@ -730,16 +730,16 @@ async function handleSharedData(data) {
         switch (data.Type) {
             case "Embed": {
                 return new Promise(async (resolve, reject) => {
-                    var guildId = data.Payload.ServerToSendTo
-                    var channelId = data.Payload.ChannelToSendTo
-                    var extraText = data.Payload.Text
-                    var embedable = data.Payload.Embed
-                    var embed = embedMessage(embedable)
+                    let guildId = data.Payload.ServerToSendTo
+                    let channelId = data.Payload.ChannelToSendTo
+                    let extraText = data.Payload.Text
+                    let embedable = data.Payload.Embed
+                    let embed = embedMessage(embedable)
 
-                    var imagePaths = data.Payload.Images || []
-                    var deleteAfter = data.Payload.DeleteImagesAfterSending
+                    let imagePaths = data.Payload.Images || []
+                    let deleteAfter = data.Payload.DeleteImagesAfterSending
 
-                    var existingPaths = []
+                    let existingPaths = []
                     for (const filePath of imagePaths) {
                         try {
                             await promiseAccess(filePath, "F_OK")
@@ -749,12 +749,12 @@ async function handleSharedData(data) {
                         }
                     }
 
-                    var attachments = existingPaths.map(p => new AttachmentBuilder(p, { name: path.basename(p) }))
+                    let attachments = existingPaths.map(p => new AttachmentBuilder(p, { name: path.basename(p) }))
 
-                    var guild = await client.guilds.fetch(guildId);
-                    var channel = await guild.channels.fetch(channelId);
+                    let guild = await client.guilds.fetch(guildId);
+                    let channel = await guild.channels.fetch(channelId);
 
-                    var sendOptions = { embeds: [embed], files: attachments }
+                    let sendOptions = { embeds: [embed], files: attachments }
                     if (extraText !== null) {
                         sendOptions.content = extraText
                     }
@@ -777,16 +777,16 @@ async function handleSharedData(data) {
             }
 
             case "Message": {
-                var guildId = data.Payload.ServerToSendTo
-                var channelId = data.Payload.ChannelToSendTo
-                var messageString = data.Payload.Message
+                let guildId = data.Payload.ServerToSendTo
+                let channelId = data.Payload.ChannelToSendTo
+                let messageString = data.Payload.Message
 
                 if (messageString == null || messageString == undefined) {
                     messageString = "`null` message.\n__Traceback:__ " + getStackTrace().join('\n')
                 }
 
-                var guild = await client.guilds.fetch(guildId);
-                var channel = await guild.channels.fetch(channelId);
+                let guild = await client.guilds.fetch(guildId);
+                let channel = await guild.channels.fetch(channelId);
 
                 await channel.send({ content: messageString });
                 break;
