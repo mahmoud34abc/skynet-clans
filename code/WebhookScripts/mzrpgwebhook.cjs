@@ -519,7 +519,6 @@ async function webhook(body, response) {
                 newEmbed.fields.push({ name: ":floppy_disk: Console Logs", value: extras.logs })
               }
 
-              newEmbed.color = extras.customColor ?? 0x600080
               dataToSend[0].Payload.ServerToSendTo = "719673864111652936"
               dataToSend[0].Payload.ChannelToSendTo = "1400985463162142832"
               setTimeout(() => shared.shareData(dataToSend), 1000)
