@@ -255,19 +255,21 @@ async function webhook(body, response) {
               }
             ]
 
-            shared.shareData(dataToSend)
+            if (extras != null) {
+              if (extras.kicked) {
+                shared.shareData(structuredClone(dataToSend))
+              }
 
-            if (extras != null && extras != undefined) {
-              var extraLogs = extras.logs
-              var customColor = extras.customColor
+              if (extras.logs != null) {
+                newEmbed.fields.push({ name: ":floppy_disk: Console Logs", value: extras.logs })
+              }
 
-              newEmbed.fields.push({ name: ":floppy_disk: Console Logs", value: extraLogs })
-              newEmbed.color = customColor != null && customColor != undefined ? customColor : 0x600080
+              newEmbed.color = extras.customColor ?? 0x600080
               dataToSend[0].Payload.ServerToSendTo = "719673864111652936"
               dataToSend[0].Payload.ChannelToSendTo = "1400985463162142832"
-              setTimeout(() => {
-                shared.shareData(dataToSend)
-              }, 1000)
+              setTimeout(() => shared.shareData(dataToSend), 1000)
+            } else {
+              shared.shareData(dataToSend)
             }
             break;
           }
