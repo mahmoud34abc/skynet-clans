@@ -1,4 +1,3 @@
-/* eslint-disable no-redeclare */
 //webhook handling for roblox
 import { createRequire } from 'module';
 import { LRUCache } from 'lru-cache'
@@ -163,7 +162,8 @@ async function webRequest(options, requestBodyString) {
     });
 
     req.setTimeout(30000, () => {
-      resolve({ success: true, statusCode: 0, data: "Request timed out" })
+      resolve({ success: false, statusCode: 0, data: "Request timed out" })
+      req.destroy();
     });
 
     //console.log(requestBodyString)
@@ -250,7 +250,7 @@ async function pingWebsite(url) {
     if (success == true) {
       return { message: `${latency}ms`, success: true };
     } else if (statusCode == 0) {
-      return { message: `Failed; ${statusCode} : ${data.code}`, success: false };
+      return { message: `Failed; ${statusCode} : ${data.code || data}`, success: false };
     }
 
     return { message: `${latency}ms`, success: true };
@@ -618,28 +618,10 @@ async function handleSharedData(data) {
 
             if (getUserType(userId) == "userName") {
               userName = userId
-              userId = await getRobloxUserId(userId)
-
-              if (userId == "#USERNOTFOUND") {
-                //user not found, quit
-                callbackFunction(false, 0, "Could not find the user with the provided Username.")
-                return
-              } else if (userId == "#HTTPERROR") {
-                callbackFunction(false, 0, "HTTP error occured while fetching userId of the provided Username. Please use UserIDs instead for now.")
-                return
-              }
+              userId = await getRobloxUserId(userName)
+              if (String(userId).startsWith("#")) { userId = "N/A" }
             } else {
               userName = await getRobloxUsername(userId)
-              if (userName == "#USERNOTFOUND") {
-                userName = "N/A"
-                //user not found, quit
-                //callbackFunction(false, 0, "Could not find the user with the provided Username.")
-                //return
-              } else if (userName == "#HTTPERROR") {
-                userName = "N/A"
-                //callbackFunction(false, 0, "HTTP error occured while fetching userId of the provided Username. Please use UserIDs instead for now.")
-                //return
-              }
             }
 
             var timeend = Date.now()
@@ -678,9 +660,9 @@ async function handleSharedData(data) {
             shareData(dataToSend)
           } else {
             //errored
-            var timeend = Date.now()
+            let timeend = Date.now()
 
-            var dataToSend = [
+            let dataToSend = [
               {
                 MessageTo: "discordbot.js",
                 Type: "Embed",
@@ -707,20 +689,20 @@ async function handleSharedData(data) {
       }
 
       case "OpenCloudViewBan": {
-        var userId = data.Payload.Arguements[0]
-        var gameName = data.Payload.Arguements[1]
-        var originalChannelId = data.Payload.OriginalChannelId
+        let userId = data.Payload.Arguements[0]
+        let gameName = data.Payload.Arguements[1]
+        let originalChannelId = data.Payload.OriginalChannelId
 
         performOpenCloudViewBan(userId, gameName, async (result, statusCode, data) => {
           //console.log(data)
           //console.log(result, statusCode, data)
-          var isBanned
-          var privateBanReason
-          var publicBanReason
-          var areAltAccountsExcluded
-          var isBanInherited
-          var startTime
-          var duration
+          let isBanned
+          let privateBanReason
+          let publicBanReason
+          let areAltAccountsExcluded
+          let isBanInherited
+          let startTime
+          let duration
 
           //console.log(timestart, timeend)
           if (result) {
@@ -748,28 +730,10 @@ async function handleSharedData(data) {
 
             if (getUserType(userId) == "userName") {
               userName = userId
-              userId = await getRobloxUserId(userId)
-
-              if (userId == "#USERNOTFOUND") {
-                //user not found, quit
-                callbackFunction(false, 0, "Could not find the user with the provided Username.")
-                return
-              } else if (userId == "#HTTPERROR") {
-                callbackFunction(false, 0, "HTTP error occured while fetching userId of the provided Username. Please use UserIDs instead for now.")
-                return
-              }
+              userId = await getRobloxUserId(userName)
+              if (String(userId).startsWith("#")) userId = "N/A"
             } else {
               userName = await getRobloxUsername(userId)
-              if (userName == "#USERNOTFOUND") {
-                userName = "N/A"
-                //user not found, quit
-                //callbackFunction(false, 0, "Could not find the user with the provided Username.")
-                //return
-              } else if (userName == "#HTTPERROR") {
-                userName = "N/A"
-                //callbackFunction(false, 0, "HTTP error occured while fetching userId of the provided Username. Please use UserIDs instead for now.")
-                //return
-              }
             }
 
             var timeend = Date.now()
@@ -819,9 +783,9 @@ async function handleSharedData(data) {
 
             shareData(dataToSend)
           } else {
-            var timeend = Date.now()
+            let timeend = Date.now()
             //errored
-            var dataToSend = [
+            let dataToSend = [
               {
                 MessageTo: "discordbot.js",
                 Type: "Embed",
@@ -860,10 +824,10 @@ async function handleSharedData(data) {
       }
 
       case "RobloxAPIPing": {
-        var { message, success } = await pingWebsite("apis.roblox.com")
+        let { message, success } = await pingWebsite("apis.roblox.com")
         //console.log(robloxPing, isSuccess)
 
-        var dataToSend = [
+        let dataToSend = [
           {
             MessageTo: "discordbot.js",
             Type: "RobloxAPIPong",
@@ -876,47 +840,47 @@ async function handleSharedData(data) {
       }
 
       case "MZRPGOutfitDelete": {
-        var outfitId = data.Payload.Arguements[0]
-        var serverId = data.Payload.ServerToSendTo
-        var channelId = data.Payload.OriginalChannelId
-        var userId = data.Payload.Arguements[1]
+        let outfitId = data.Payload.Arguements[0]
+        let serverId = data.Payload.ServerToSendTo
+        let channelId = data.Payload.OriginalChannelId
+        let userId = data.Payload.Arguements[1]
 
         gotExports.mzrpgwebhook.OutfitDeleteRequest(outfitId, [serverId, channelId, userId])
         break;
       }
 
       case "MZRPGOutfitsLookup": {
-        var userId = data.Payload.Arguements[0]
-        var serverId = data.Payload.ServerToSendTo
-        var channelId = data.Payload.OriginalChannelId
-        var discordUserId = data.Payload.Arguements[1]
+        let userId = data.Payload.Arguements[0]
+        let serverId = data.Payload.ServerToSendTo
+        let channelId = data.Payload.OriginalChannelId
+        let discordUserId = data.Payload.Arguements[1]
 
         gotExports.mzrpgwebhook.OutfitsLookupRequest(userId, [serverId, channelId, discordUserId], data.Payload.Arguements[2])
         break;
       }
 
       case "MZRPGRTBFRequest": {
-        var userId = data.Payload.Arguements[0]
-        var serverId = data.Payload.ServerToSendTo
-        var channelId = data.Payload.OriginalChannelId
-        var discordUserId = data.Payload.Arguements[1]
+        let userId = data.Payload.Arguements[0]
+        let serverId = data.Payload.ServerToSendTo
+        let channelId = data.Payload.OriginalChannelId
+        let discordUserId = data.Payload.Arguements[1]
 
         gotExports.mzrpgwebhook.RTBFRequest(userId, [serverId, channelId, discordUserId], data.Payload.Arguements[2])
         break;
       }
 
-      case "MZRPGAsseBlockAdd": {
-        var assetId = data.Payload.Arguements[0]
-        var serverId = data.Payload.ServerToSendTo
-        var channelId = data.Payload.OriginalChannelId
-        var userId = data.Payload.Arguements[1]
+      case "MZRPGAssetBlockAdd": {
+        let assetId = data.Payload.Arguements[0]
+        let serverId = data.Payload.ServerToSendTo
+        let channelId = data.Payload.OriginalChannelId
+        let userId = data.Payload.Arguements[1]
 
         gotExports.mzrpgwebhook.AssetBlockAdd(assetId, [serverId, channelId, userId])
         break;
       }
 
       case "GetMZRPGPendingOutfitsCount": {
-        var dataToSend = [
+        let dataToSend = [
           {
             MessageTo: "discordbot.js",
             Type: "MZRPGPendingOutfitsCountResponse",
@@ -932,6 +896,5 @@ async function handleSharedData(data) {
 }
 
 process.on('message', (data) => {
-  //console.log("Received on Webhook")
-  handleSharedData(data)
-});
+  handleSharedData(data).catch(err => console.error("handleSharedData failed:", data?.Type, err))
+})

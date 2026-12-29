@@ -1,4 +1,3 @@
-/* eslint-disable no-redeclare */
 //new discord bot stuff handler
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
@@ -76,6 +75,48 @@ const botOnline = new Promise(resolve => {
         resolve(true);
     });
 });
+
+client.rest.on("rateLimited", info => console.warn("Rate limited:", info))
+
+async function sendMessage(client, { guildId, channelId, content, embed, files = [] }) {
+    const attachments = [...files]
+    const toFile = (text, name) =>
+        attachments.push(new AttachmentBuilder(Buffer.from(String(text), "utf8"), { name }))
+
+    const options = {}
+
+    if (content) {
+        if (content.length > 2000) toFile(content, "message.txt")
+        else options.content = content
+    }
+
+    if (embed) {
+        const safe = structuredClone(embed)
+
+        if (safe.description?.length > 4096) {
+            toFile(safe.description, "description.txt")
+            safe.description = "See description.txt"
+        }
+
+        safe.fields?.forEach((field, i) => {
+            const value = convertToString(field.value ?? "") || "N/A"
+            if (value.length > 1024) {
+                toFile(value, `field-${i + 1}.txt`)
+                field.value = `See field-${i + 1}.txt`
+            } else {
+                field.value = value
+            }
+        })
+
+        options.embeds = [embedMessage(safe)]
+    }
+
+    options.files = attachments
+
+    const guild = await client.guilds.fetch(guildId)
+    const channel = await guild.channels.fetch(channelId)
+    return channel.send(options)
+}
 
 // Send script messages
 function shareData(data) {
@@ -297,12 +338,20 @@ async function messageHandler(message) {
             }
 
             if (allowed !== true) {
-                message.channel.send("You do not have permission to use this command!")
+                sendMessage(client, {
+                    guildId: message.guild.id,
+                    channelId: message.channel.id,
+                    content: "You do not have permission to use this command!",
+                })
                 return
             }
 
             if (args[1] == null | args[2] == null | args[3] == null) {
-                message.channel.send("Missing arguements! `[c!gameban <userId/userName> <gameName> <banType> [banReason>]`")
+                sendMessage(client, {
+                    guildId: message.guild.id,
+                    channelId: message.channel.id,
+                    content: "Missing arguements! `[c!gameban <userId/userName> <gameName> <banType> [banReason>]`"
+                })
                 return
             }
 
@@ -356,10 +405,10 @@ async function messageHandler(message) {
         }
 
         case "viewban": {
-            var allowedRoles = ["726746155970461769", "727940388765040650", "719857755036581908", "719857778675417098", "727939786815569981", "1282069297186865152", "1291525088159727737", "720057768459108425"]
+            let allowedRoles = ["726746155970461769", "727940388765040650", "719857755036581908", "719857778675417098", "727939786815569981", "1282069297186865152", "1291525088159727737", "720057768459108425"]
             //var allowedRoles = []
-            var allowed = false
-            for (var roleId of allowedRoles) {
+            let allowed = false
+            for (let roleId of allowedRoles) {
                 if (member.roles.cache.has(roleId)) {
                     allowed = true
                     break
@@ -367,16 +416,24 @@ async function messageHandler(message) {
             }
 
             if (allowed !== true) {
-                message.channel.send("You do not have permission to use this command!")
+                sendMessage(client, {
+                    guildId: message.guild.id,
+                    channelId: message.channel.id,
+                    content: "You do not have permission to use this command!"
+                });
                 return
             }
 
             if (args[1] == null) {
-                message.channel.send("Missing arguements! `c!viewban <userId/userName> <gameName>`")
+                sendMessage(client, {
+                    guildId: message.guild.id,
+                    channelId: message.channel.id,
+                    content: "Missing arguements! `c!viewban <userId/userName> <gameName>`"
+                });
                 return
             }
 
-            var dataToSend = [{
+            let dataToSend = [{
                 MessageTo: "webhook.js",
                 Type: "OpenCloudViewBan",
                 Payload: {
@@ -394,7 +451,7 @@ async function messageHandler(message) {
         }
 
         case "robloxcommand": {
-            var dataToSend = [{
+            let dataToSend = [{
                 MessageTo: "webhook.js",
                 Type: "SendToRoblox",
                 Payload: {
@@ -407,14 +464,18 @@ async function messageHandler(message) {
             }]
 
             shareData(dataToSend)
-            message.channel.send(":clock3: Sending command to game.. This may take a while.")
+            sendMessage(client, {
+                guildId: message.guild.id,
+                channelId: message.channel.id,
+                content: ":clock3: Sending command to game.. This may take a while."
+            })
             break;
         }
 
         case "adonis": {
-            var adonisCommandToSend = messageContent.split(botPrefix + cmd + " ")[1];
+            let adonisCommandToSend = messageContent.split(botPrefix + cmd + " ")[1];
 
-            var dataToSend = [{
+            let dataToSend = [{
                 MessageTo: "webhook.js",
                 Type: "SendToRoblox",
                 Payload: {
@@ -429,20 +490,24 @@ async function messageHandler(message) {
             }]
 
             shareData(dataToSend)
-            message.channel.send(":clock3: Sending global adonis command to game.. This may take a while.")
+            sendMessage(client, {
+                guildId: message.guild.id,
+                channelId: message.channel.id,
+                content: ":clock3: Sending global adonis command to game.. This may take a while."
+            })
             break;
         }
 
         case "deleteoutfit": {
-            var allowedRoles = ["1543230108125372557"]
-            //var allowedRoles = []
-            var allowed = false
+            let allowedRoles = ["1543230108125372557"]
+            //let allowedRoles = []
+            let allowed = false
 
             if (message.guildId != "1540111553456504912") {
                 return
             }
 
-            for (var roleId of allowedRoles) {
+            for (let roleId of allowedRoles) {
                 if (member.roles.cache.has(roleId)) {
                     allowed = true
                     break
@@ -450,16 +515,24 @@ async function messageHandler(message) {
             }
 
             if (allowed !== true) {
-                message.channel.send("You do not have permission to use this command!")
+                sendMessage(client, {
+                    guildId: message.guild.id,
+                    channelId: message.channel.id,
+                    content: "You do not have permission to use this command!"
+                })
                 return
             }
 
             if (args[1] == null) {
-                message.channel.send("Missing arguements! `c!deleteoutfit <outfitId>`")
+                sendMessage(client, {
+                    guildId: message.guild.id,
+                    channelId: message.channel.id,
+                    content: "Missing arguements! `c!deleteoutfit <outfitId>`"
+                })
                 return
             }
 
-            var dataToSend = [{
+            let dataToSend = [{
                 MessageTo: "webhook.js",
                 Type: "MZRPGOutfitDelete",
                 Payload: {
@@ -472,20 +545,24 @@ async function messageHandler(message) {
 
             //performOpenCloudBan(args[1], "phoenix", args[3], banReason, issuedBy)
             //await message.channel.send(":clock3: Fetching from ROBLOX...")
-            message.channel.send({ content: "Queued delete for `" + args[1] + "`, it may take up to 5 minutes to receive a response!" })
+            sendMessage(client, {
+                guildId: message.guild.id,
+                channelId: message.channel.id,
+                content: "Queued delete for `" + args[1] + "`, it may take up to 5 minutes to receive a response!"
+            })
             break;
         }
 
         case "lookupuseroutfits": {
-            var allowedRoles = ["1543230108125372557"]
-            //var allowedRoles = []
-            var allowed = false
+            let allowedRoles = ["1543230108125372557"]
+            //let allowedRoles = []
+            let allowed = false
 
             if (message.guildId != "1540111553456504912") {
                 return
             }
 
-            for (var roleId of allowedRoles) {
+            for (let roleId of allowedRoles) {
                 if (member.roles.cache.has(roleId)) {
                     allowed = true
                     break
@@ -493,12 +570,20 @@ async function messageHandler(message) {
             }
 
             if (allowed !== true) {
-                message.channel.send("You do not have permission to use this command!")
+                sendMessage(client, {
+                    guildId: message.guild.id,
+                    channelId: message.channel.id,
+                    content: "You do not have permission to use this command!"
+                })
                 return
             }
 
             if (args[1] == null) {
-                message.channel.send("Missing arguements! `c!lookupuseroutfits <userId/userName>`")
+                sendMessage(client, {
+                    guildId: message.guild.id,
+                    channelId: message.channel.id,
+                    content: "Missing arguements! `c!lookupuseroutfits <userId/userName>`"
+                })
                 return
             }
 
@@ -514,7 +599,7 @@ async function messageHandler(message) {
                 ownedOutfitsOnly = true
             }
 
-            var dataToSend = [{
+            let dataToSend = [{
                 MessageTo: "webhook.js",
                 Type: "MZRPGOutfitsLookup",
                 Payload: {
@@ -527,25 +612,30 @@ async function messageHandler(message) {
 
             //performOpenCloudBan(args[1], "phoenix", args[3], banReason, issuedBy)
             //await message.channel.send(":clock3: Fetching from ROBLOX...")
-            message.channel.send({ content: "Queued outfits lookup for user `" + args[1] + "` with `ownedOutfitsOnly` set to `" + ownedOutfitsOnly + "`.\nIt may take up to 5 minutes to receive a response!" })
+            sendMessage(client, {
+                guildId: message.guild.id,
+                channelId: message.channel.id,
+                content: "Queued outfits lookup for user `" + args[1] + "` with `ownedOutfitsOnly` set to `" + ownedOutfitsOnly + "`.\nIt may take up to 5 minutes to receive a response!"
+            }
+            )
             break;
         }
 
         case "blockasset": {
-            var bypass = true
+            let bypass = true
             if (bypass) {
                 break;
             }
 
-            var allowedRoles = ["1543230108125372557"]
-            //var allowedRoles = []
-            var allowed = false
+            let allowedRoles = ["1543230108125372557"]
+            //let allowedRoles = []
+            let allowed = false
 
             if (message.guildId != "1540111553456504912") {
                 return
             }
 
-            for (var roleId of allowedRoles) {
+            for (let roleId of allowedRoles) {
                 if (member.roles.cache.has(roleId)) {
                     allowed = true
                     break
@@ -553,16 +643,24 @@ async function messageHandler(message) {
             }
 
             if (allowed !== true) {
-                message.channel.send("You do not have permission to use this command!")
+                sendMessage(client, {
+                    guildId: message.guild.id,
+                    channelId: message.channel.id,
+                    content: "You do not have permission to use this command!"
+                })
                 return
             }
 
             if (args[1] == null) {
-                message.channel.send("Missing arguements! `c!blockasset <assetId>`")
+                sendMessage(client, {
+                    guildId: message.guild.id,
+                    channelId: message.channel.id,
+                    content: "Missing arguements! `c!blockasset <assetId>`"
+                })
                 return
             }
 
-            var dataToSend = [{
+            let dataToSend = [{
                 MessageTo: "webhook.js",
                 Type: "MZRPGAssetBlockAdd",
                 Payload: {
@@ -575,20 +673,24 @@ async function messageHandler(message) {
 
             //performOpenCloudBan(args[1], "phoenix", args[3], banReason, issuedBy)
             //await message.channel.send(":clock3: Fetching from ROBLOX...")
-            message.channel.send({ content: "Queued asset block for `" + args[1] + "`, it may take up to 5 minutes to receive a response!" })
+            sendMessage(client, {
+                guildId: message.guild.id,
+                channelId: message.channel.id,
+                content: "Queued asset block for `" + args[1] + "`, it may take up to 5 minutes to receive a response!"
+            })
             break;
         }
 
         case "rtbf": {
-            var allowedRoles = ["1543230520186642462"]
+            let allowedRoles = ["1543230520186642462"]
             //var allowedRoles = []
-            var allowed = false
+            let allowed = false
 
             if (message.guildId != "1540111553456504912") {
                 return
             }
 
-            for (var roleId of allowedRoles) {
+            for (let roleId of allowedRoles) {
                 if (member.roles.cache.has(roleId)) {
                     allowed = true
                     break
@@ -596,16 +698,24 @@ async function messageHandler(message) {
             }
 
             if (allowed !== true) {
-                message.channel.send("You do not have permission to use this command!")
+                sendMessage(client, {
+                    guildId: message.guild.id,
+                    channelId: message.channel.id,
+                    content: "You do not have permission to use this command!"
+                })
                 return
             }
 
             if (args[1] == null) {
-                message.channel.send("Missing arguements! `c!rtbf <userId>`")
+                sendMessage(client, {
+                    guildId: message.guild.id,
+                    channelId: message.channel.id,
+                    content: "Missing arguements! `c!rtbf <userId>`"
+                })
                 return
             }
 
-            var dataToSend = [{
+            let dataToSend = [{
                 MessageTo: "webhook.js",
                 Type: "MZRPGRTBFRequest",
                 Payload: {
@@ -618,26 +728,31 @@ async function messageHandler(message) {
 
             //performOpenCloudBan(args[1], "phoenix", args[3], banReason, issuedBy)
             //await message.channel.send(":clock3: Fetching from ROBLOX...")
-            message.channel.send({ content: "Queued RTBF request for user `" + args[1] + "`.\nIt may take up to 5 minutes to receive a response!" })
+            sendMessage(client, {
+                guildId: message.guild.id,
+                channelId: message.channel.id,
+                content: "Queued RTBF request for user `" + args[1] + "`.\nIt may take up to 5 minutes to receive a response!"
+            }
+            )
             break;
         }
 
         case "ping": {
-            var messageSendingTime = Date.now()
-            //var orgMsg = await message.channel.send({ content: ":ping_pong: Ping.."})
-            var validPing = await sendMessageTyping(message.channel);
-            var messageReceivedTime = Date.now();
+            let messageSendingTime = Date.now()
+            //let orgMsg = await message.channel.send({ content: ":ping_pong: Ping.."})
+            let validPing = await sendMessageTyping(message.channel);
+            let messageReceivedTime = Date.now();
 
-            var dataToSend = [{
+            let dataToSend = [{
                 MessageTo: "webhook.js",
                 Type: "Ping",
                 Payload: {}
             }]
 
-            var frameworkSendingTime = Date.now()
+            let frameworkSendingTime = Date.now()
             shareData(dataToSend)
             await WaitForMessage("Pong")
-            var frameworkReceivedTime = Date.now()
+            let frameworkReceivedTime = Date.now()
 
             dataToSend = [{
                 MessageTo: "webhook.js",
@@ -645,13 +760,13 @@ async function messageHandler(message) {
             }]
 
             shareData(dataToSend)
-            var response = await WaitForMessage("RobloxAPIPong")
-            var robloxPing = response.Payload.Ping
+            let response = await WaitForMessage("RobloxAPIPong")
+            let robloxPing = response.Payload.Ping
             //console.log("got roblox api ping")
 
-            var DiscordPingLine = ""
-            var RobloxPingLine = ""
-            var FrameworkPingLine = ""
+            let DiscordPingLine = ""
+            let RobloxPingLine = ""
+            let FrameworkPingLine = ""
 
             if (message.guild.id == "1540111553456504912") {
                 dataToSend = [{
@@ -676,7 +791,11 @@ async function messageHandler(message) {
             }
 
             FrameworkPingLine += ":gear: Framework Ping: `" + (frameworkReceivedTime - frameworkSendingTime) + "ms`"
-            message.channel.send({ content: ":ping_pong: ..Pong!\n\n" + DiscordPingLine + "\n" + RobloxPingLine + "\n" + FrameworkPingLine + "\n-# Hosting on: " + process.env.HOSTING })
+            sendMessage(client, {
+                guildId: message.guild.id,
+                channelId: message.channel.id,
+                content: ":ping_pong: ..Pong!\n\n" + DiscordPingLine + "\n" + RobloxPingLine + "\n" + FrameworkPingLine + "\n-# Hosting on: " + process.env.HOSTING
+            })
             break;
         }
     }
@@ -700,7 +819,11 @@ client.on('messageCreate', async (message) => {
     } catch (e) {
         console.warn("Error occured while handling message: " + e)
         try {
-            await message.channel.send(":x: An error occured while processing the message. Please review the logs")
+            await sendMessage(client, {
+                guildId: message.guild.id,
+                channelId: message.channel.id,
+                content: ":x: An error occured while processing the message. Please review the logs"
+            })
         } catch (e) {
             console.warn(e)
         }
@@ -734,7 +857,6 @@ async function handleSharedData(data) {
                     let channelId = data.Payload.ChannelToSendTo
                     let extraText = data.Payload.Text
                     let embedable = data.Payload.Embed
-                    let embed = embedMessage(embedable)
 
                     let imagePaths = data.Payload.Images || []
                     let deleteAfter = data.Payload.DeleteImagesAfterSending
@@ -751,27 +873,20 @@ async function handleSharedData(data) {
 
                     let attachments = existingPaths.map(p => new AttachmentBuilder(p, { name: path.basename(p) }))
 
-                    let guild = await client.guilds.fetch(guildId);
-                    let channel = await guild.channels.fetch(channelId);
-
-                    let sendOptions = { embeds: [embed], files: attachments }
-                    if (extraText !== null) {
-                        sendOptions.content = extraText
-                    }
-
                     try {
-                        await channel.send(sendOptions);
+                        await sendMessage(client, {
+                            guildId, channelId,
+                            content: extraText,
+                            embed: embedable,
+                            files: attachments
+                        })
+                        resolve()
                     } catch (err) {
-                        console.error("Failed to send embed:", err);
-                        reject("Failed to send embed:", err);
+                        console.error("Failed to send embed:", err)
+                        reject(err)
                     } finally {
-                        if (deleteAfter) {
-                            for (const filePath of existingPaths) {
-                                removeFile(filePath);
-                            }
-                        }
+                        if (deleteAfter) existingPaths.forEach(removeFile)
                     }
-                    resolve()
                 })
                 break;
             }
@@ -785,10 +900,10 @@ async function handleSharedData(data) {
                     messageString = "`null` message.\n__Traceback:__ " + getStackTrace().join('\n')
                 }
 
-                let guild = await client.guilds.fetch(guildId);
-                let channel = await guild.channels.fetch(channelId);
-
-                await channel.send({ content: messageString });
+                await sendMessage(client, {
+                    guildId, channelId,
+                    content: messageString,
+                })
                 break;
             }
 
@@ -801,9 +916,8 @@ async function handleSharedData(data) {
 }
 
 process.on('message', (data) => {
-    //console.log("Received on Discord")
-    handleSharedData(data)
-});
+    handleSharedData(data).catch(err => console.error("handleSharedData failed:", data?.Type, err))
+})
 
 process.on('exit', async () => {
     //logout from discord client
