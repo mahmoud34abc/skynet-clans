@@ -125,7 +125,7 @@ async function webRequest(options, requestBodyString) {
       options.headers = { ...options.headers, 'Content-Length': Buffer.byteLength(requestBodyString) }
     }
 
-    var req = httpRequest(options, res => {
+    let req = httpRequest(options, res => {
       let data = '';
 
       res.setEncoding('utf8');
@@ -176,7 +176,7 @@ async function webRequest(options, requestBodyString) {
 
 async function downloadFileTo(url, assetId) {
   return new Promise((resolve, reject) => {
-    var filePath = path.join(tempPath, `${assetId}`);
+    let filePath = path.join(tempPath, `${assetId}`);
     makeFolder(path.dirname(filePath), { recursive: true });
 
     httpGet(url, (res) => {
@@ -205,7 +205,7 @@ async function getRobloxAvatarPic(userid, size, type) {
     })
   }
 
-  var cacheName = userid.toString() + type + size.toString()
+  let cacheName = userid.toString() + type + size.toString()
   //console.log(cacheName)
 
   if (robloxProfileImageCache.has(cacheName)) {
@@ -213,21 +213,21 @@ async function getRobloxAvatarPic(userid, size, type) {
   }
 
   return new Promise(async (resolve) => {
-    var queryString = querystring.stringify({
+    let queryString = querystring.stringify({
       userIds: userid,
       size: size + "x" + size,
       format: "Png",
       isCircular: false
     })
 
-    var options = { ...commonWebRequestOptions }
+    let options = { ...commonWebRequestOptions }
     options.hostname = "thumbnails.roblox.com"
     options.path = "/v1/users/" + type + "?" + queryString
 
-    var { success, statusCode, data } = await webRequest(options, null)
+    let { success, statusCode, data } = await webRequest(options, null)
 
     if (success && statusCode == 200 && ((data !== undefined && data !== null) && data.data !== undefined)) {
-      var imageUrl1 = data.data[0].imageUrl
+      let imageUrl1 = data.data[0].imageUrl
       robloxProfileImageCache.set(cacheName, imageUrl1)
       resolve(imageUrl1)
     } else {
@@ -238,14 +238,14 @@ async function getRobloxAvatarPic(userid, size, type) {
 
 async function pingWebsite(url) {
   try {
-    var options = { ...commonWebRequestOptions }
+    let options = { ...commonWebRequestOptions }
     options.hostname = url
     options.path = "/"
     options.method = "HEAD"
 
-    var start = Date.now();
-    var { success, statusCode, data } = await webRequest(options, "")
-    var latency = Date.now() - start;
+    let start = Date.now();
+    let { success, statusCode, data } = await webRequest(options, "")
+    let latency = Date.now() - start;
 
     if (success == true) {
       return { message: `${latency}ms`, success: true };
@@ -276,12 +276,12 @@ async function getRobloxUsername(userId) {
     return robloxUsernameByUserIDCache.get(String(userId))
   }
 
-  var options = { ...commonWebRequestOptions }
+  let options = { ...commonWebRequestOptions }
   options.hostname = "users.roblox.com"
   options.path = "/v1/users/" + userId
   options.method = "GET"
 
-  var { success, statusCode, data } = await webRequest(options, null)
+  let { success, statusCode, data } = await webRequest(options, null)
   if (!success || statusCode != 200) {
     console.error(`HTTP ${statusCode}`)
     return "N/A"
@@ -302,14 +302,14 @@ async function getRobloxUserId(userName) {
     return robloxUserIDByUsernameCache.get(String(userName))
   }
 
-  var responseBodyString = JSON.stringify({ usernames: [userName], excludeBannedUsers: false })
+  let responseBodyString = JSON.stringify({ usernames: [userName], excludeBannedUsers: false })
 
-  var options = { ...commonWebRequestOptions }
+  let options = { ...commonWebRequestOptions }
   options.hostname = "users.roblox.com"
   options.path = "/v1/usernames/users"
   options.method = "POST"
 
-  var { success, statusCode, data } = await webRequest(options, responseBodyString)
+  let { success, statusCode, data } = await webRequest(options, responseBodyString)
 
   if (!success || statusCode != 200) {
     console.error(`HTTP ${statusCode}`);
@@ -326,22 +326,22 @@ async function getRobloxUserId(userName) {
 
 async function openCloudFunction(requestType, requestPath, requestBody, callbackFunction) {
   //console.log(requestBody)
-  var requestBodyString = null
+  let requestBodyString = null
   if (requestBody) {
     requestBodyString = JSON.stringify(requestBody); // Stringify here
   }
 
-  var options = { ...commonWebRequestOptions }
+  let options = { ...commonWebRequestOptions }
   options.hostname = "apis.roblox.com"
   options.path = requestPath
   options.method = requestType
 
-  var { success, statusCode, data } = await webRequest(options, requestBodyString)
+  let { success, statusCode, data } = await webRequest(options, requestBodyString)
   callbackFunction(success, statusCode, data)
 }
 
 async function performOpenCloudViewBan(userId, gameName, callbackFunction) {
-  var requestPath = null
+  let requestPath = null
 
   if (getUserType(userId) == "userName") {
     userId = await getRobloxUserId(userId)
@@ -384,8 +384,8 @@ async function performOpenCloudViewBan(userId, gameName, callbackFunction) {
 }
 
 async function performOpenCloudBan(userId, gameName, banType, banReason, issuedBy, callbackFunction) {
-  var requestPath = null
-  var duration = null
+  let requestPath = null
+  let duration = null
 
   if (getUserType(userId) == "userName") {
     userId = await getRobloxUserId(userId)
@@ -427,7 +427,7 @@ async function performOpenCloudBan(userId, gameName, banType, banReason, issuedB
     duration = banType
   }
 
-  var requestBody = {
+  let requestBody = {
     "path": requestPath,
     "gameJoinRestriction": {
       "active": true,
@@ -598,15 +598,15 @@ async function handleSharedData(data) {
 
   if (data.MessageTo == "webhook.js") {
     //console.log("Recieved something on webhook")
-    var timestart = Date.now()
+    let timestart = Date.now()
     switch (data.Type) {
       case "OpenCloudBan": {
-        var userId = data.Payload.Arguements[0]
-        var gameName = data.Payload.Arguements[1]
-        var banType = data.Payload.Arguements[2]
-        var banReason = data.Payload.Arguements[3]
-        var issuedBy = data.Payload.Arguements[4]
-        var originalChannelId = data.Payload.OriginalChannelId
+        let userId = data.Payload.Arguements[0]
+        let gameName = data.Payload.Arguements[1]
+        let banType = data.Payload.Arguements[2]
+        let banReason = data.Payload.Arguements[3]
+        let issuedBy = data.Payload.Arguements[4]
+        let originalChannelId = data.Payload.OriginalChannelId
 
         performOpenCloudBan(userId, gameName, banType, banReason, issuedBy, async (result, statusCode, data) => {
           //console.log(result, statusCode, data)
@@ -614,7 +614,7 @@ async function handleSharedData(data) {
 
           if (result) {
             //working
-            var userName
+            let userName
 
             if (getUserType(userId) == "userName") {
               userName = userId
@@ -624,8 +624,8 @@ async function handleSharedData(data) {
               userName = await getRobloxUsername(userId)
             }
 
-            var timeend = Date.now()
-            var dataToSend = [
+            let timeend = Date.now()
+            let dataToSend = [
               {
                 MessageTo: "discordbot.js",
                 Type: "Embed",
@@ -736,7 +736,7 @@ async function handleSharedData(data) {
               userName = await getRobloxUsername(userId)
             }
 
-            var timeend = Date.now()
+            let timeend = Date.now()
 
             if (isBanned == true) {
               embed = {
@@ -768,7 +768,7 @@ async function handleSharedData(data) {
               }
             }
 
-            var dataToSend = [
+            let dataToSend = [
               {
                 MessageTo: "discordbot.js",
                 Type: "Embed",
@@ -812,7 +812,7 @@ async function handleSharedData(data) {
       }
 
       case "Ping": {
-        var dataToSend = [
+        let dataToSend = [
           {
             MessageTo: "discordbot.js",
             Type: "Pong",

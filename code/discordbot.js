@@ -14,7 +14,7 @@ var brokenTypingInterval = null
 var currentMZRPGPendingOutfitsCount = 0
 
 function getStackTrace() {
-    var stack;
+    let stack;
 
     try {
         throw new Error('');
@@ -125,7 +125,7 @@ function shareData(data) {
 }
 
 function convertToString(value) {
-    var valueType = typeof (value)
+    let valueType = typeof (value)
 
     switch (valueType) {
         case "string": {
@@ -158,7 +158,7 @@ function convertToString(value) {
 
 function embedMessage(details, preEmbed) {
     function performEmbedChanges(anEmbed) {
-        for (var [key, value] of Object.entries(details)) {
+        for (const [key, value] of Object.entries(details)) {
             //console.log(key, value)
             switch (key) {
                 case "title": {
@@ -240,7 +240,7 @@ function embedMessage(details, preEmbed) {
 
                 case "fields": {
                     Object.keys(value).forEach(function (key) {
-                        var localValue = value[key]
+                        let localValue = value[key]
                         localValue.name = convertToString(localValue.name)
                         localValue.value = convertToString(localValue.value)
                     });
@@ -258,7 +258,7 @@ function embedMessage(details, preEmbed) {
         return
     }
 
-    var embed
+    let embed
     if (isUpdatedDiscord) {
         embed = new EmbedBuilder()
     } else {
@@ -273,7 +273,7 @@ function embedMessage(details, preEmbed) {
 async function sendMessageTyping(Channel, isTest) {
     return new Promise(async (resolve) => {
         if ((!brokenTyping) || isTest) {
-            var sent = false
+            let sent = false
 
             setTimeout(() => {
                 if (!sent) {
@@ -284,7 +284,7 @@ async function sendMessageTyping(Channel, isTest) {
                         brokenTypingInterval = setInterval(async () => {
                             if (!brokenTyping) { return }
 
-                            var worked = await sendMessageTyping(Channel, true)
+                            let worked = await sendMessageTyping(Channel, true)
                             if (worked) {
                                 console.warn("Discord typing indicator is now responding, returning to message typing indicators..")
                                 brokenTyping = false
@@ -318,19 +318,19 @@ async function sendMessageTyping(Channel, isTest) {
 //}
 
 async function messageHandler(message) {
-    var member = message.member
-    var messageContent = message.content
+    let member = message.member
+    let messageContent = message.content
 
-    var args = messageContent.trim().split(/ +/g);
-    var cmd = args[0].slice(botPrefix.length).toLowerCase();
+    let args = messageContent.trim().split(/ +/g);
+    let cmd = args[0].slice(botPrefix.length).toLowerCase();
 
     switch (cmd) {
         case "gameban": {
-            var allowedRoles = ["719857755036581908", "719857778675417098", "727939786815569981", "1282069297186865152", "1291525088159727737", "720057768459108425"]
-            //var allowedRoles = []
-            var allowed = false
+            let allowedRoles = ["719857755036581908", "719857778675417098", "727939786815569981", "1282069297186865152", "1291525088159727737", "720057768459108425"]
+            //let allowedRoles = []
+            let allowed = false
 
-            for (var roleId of allowedRoles) {
+            for (const roleId of allowedRoles) {
                 if (member.roles.cache.has(roleId)) {
                     allowed = true
                     break
@@ -355,9 +355,9 @@ async function messageHandler(message) {
                 return
             }
 
-            var raw = args[3].toLowerCase();
-            var numbers = raw.match(/-?\d+(\.\d+)?/g);
-            var value = numbers ? parseFloat(numbers[0]) : 0;
+            let raw = args[3].toLowerCase();
+            let numbers = raw.match(/-?\d+(\.\d+)?/g);
+            let value = numbers ? parseFloat(numbers[0]) : 0;
 
             if (raw.includes("perm")) {
                 args[3] = "perm";
@@ -371,9 +371,9 @@ async function messageHandler(message) {
                 args[3] = value.toString() + "s";
             }
 
-            var banReason = ""
-            var skip = 0
-            for (var word of args) {
+            let banReason = ""
+            let skip = 0
+            for (const word of args) {
                 if (skip > 3) {
                     //console.log(word);
                     banReason = banReason + word + " "
@@ -385,9 +385,9 @@ async function messageHandler(message) {
                 banReason = "No reason provided"
             }
 
-            var issuedBy = member.displayName + " (" + member.user.id + ")"
+            let issuedBy = member.displayName + " (" + member.user.id + ")"
 
-            var dataToSend = [{
+            let dataToSend = [{
                 MessageTo: "webhook.js",
                 Type: "OpenCloudBan",
                 Payload: {
@@ -406,7 +406,7 @@ async function messageHandler(message) {
 
         case "viewban": {
             let allowedRoles = ["726746155970461769", "727940388765040650", "719857755036581908", "719857778675417098", "727939786815569981", "1282069297186865152", "1291525088159727737", "720057768459108425"]
-            //var allowedRoles = []
+            //let allowedRoles = []
             let allowed = false
             for (let roleId of allowedRoles) {
                 if (member.roles.cache.has(roleId)) {
@@ -587,8 +587,8 @@ async function messageHandler(message) {
                 return
             }
 
-            var ownedOutfitsOnly = false
-            var firstLetter = "f"
+            let ownedOutfitsOnly = false
+            let firstLetter = "f"
 
             if (args[2] !== null && args[2] !== undefined) {
                 args[2] = args[2].toLowerCase()
@@ -683,7 +683,7 @@ async function messageHandler(message) {
 
         case "rtbf": {
             let allowedRoles = ["1543230520186642462"]
-            //var allowedRoles = []
+            //let allowedRoles = []
             let allowed = false
 
             if (message.guildId != "1540111553456504912") {

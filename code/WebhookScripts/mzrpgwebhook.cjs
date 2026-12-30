@@ -26,15 +26,15 @@ var QueuedMessages = []
 var AwaitingResponses = new Map() //keyed by UUIDs created here
 
 function makeAwaitingResponse(discordStuff, functionToRun) {
-  var id = crypto.randomUUID();
+  let id = crypto.randomUUID();
   AwaitingResponses.set(id, functionToRun)
 
   return id
 }
 
 function OutfitDeleteRequest(outfitId, discordStuff) {
-  var id = makeAwaitingResponse(discordStuff, (returnedData) => {
-    var textToSend
+  let id = makeAwaitingResponse(discordStuff, (returnedData) => {
+    let textToSend
 
     if (returnedData.Success) {
       textToSend = "<@" + discordStuff[2] + ">; successfully deleted outfit `" + outfitId + "`!"
@@ -42,7 +42,7 @@ function OutfitDeleteRequest(outfitId, discordStuff) {
       textToSend = "<@" + discordStuff[2] + ">; an error occured while deleting `" + outfitId + "`; `" + returnedData.Error.Message + "`"
     }
 
-    var dataToSend = [
+    let dataToSend = [
       {
         MessageTo: "discordbot.js",
         Type: "Message",
@@ -65,11 +65,11 @@ function OutfitDeleteRequest(outfitId, discordStuff) {
 }
 
 async function OutfitsLookupRequest(user, discordStuff, ownedOutfitsOnly) {
-  var userName
-  var userId
+  let userName
+  let userId
 
-  var origUsername = userName
-  var origUserId = userId
+  let origUsername = userName
+  let origUserId = userId
 
   //console.log(user, discordStuff)
 
@@ -97,11 +97,11 @@ async function OutfitsLookupRequest(user, discordStuff, ownedOutfitsOnly) {
     return
   }
 
-  var id = makeAwaitingResponse(discordStuff, (returnedData) => {
-    var textToSend
+  let id = makeAwaitingResponse(discordStuff, (returnedData) => {
+    let textToSend
 
     if (returnedData.Success) {
-      var wentThroughOutfits = false
+      let wentThroughOutfits = false
 
       returnedData.Outfits.forEach(outfit => {
         wentThroughOutfits = true
@@ -125,7 +125,7 @@ async function OutfitsLookupRequest(user, discordStuff, ownedOutfitsOnly) {
       textToSend = "<@" + discordStuff[2] + ">; an error occured while looking up `" + userId + "`; `" + returnedData.Error.Message + "`"
     }
 
-    var dataToSend = [
+    let dataToSend = [
       {
         MessageTo: "discordbot.js",
         Type: "Message",
@@ -148,7 +148,7 @@ async function OutfitsLookupRequest(user, discordStuff, ownedOutfitsOnly) {
 }
 
 function AssetBlockAdd(assetId, discordStuff) {
-  var id = makeAwaitingResponse(discordStuff, "<@" + discordStuff[2] + ">; successfully added asset `" + assetId + "` to blocklist!")
+  let id = makeAwaitingResponse(discordStuff, "<@" + discordStuff[2] + ">; successfully added asset `" + assetId + "` to blocklist!")
 
   QueuedMessages.push({
     gameId: "MZRPG",
@@ -158,8 +158,8 @@ function AssetBlockAdd(assetId, discordStuff) {
 }
 
 function RTBFRequest(user, discordStuff) {
-  var id = makeAwaitingResponse(discordStuff, (returnedData) => {
-    var textToSend
+  let id = makeAwaitingResponse(discordStuff, (returnedData) => {
+    let textToSend
 
     if (returnedData.Success) {
       textToSend = "<@" + discordStuff[2] + ">; RTBF'ed user `" + user + "` successfully. All datastore data for this user is deleted."
@@ -167,7 +167,7 @@ function RTBFRequest(user, discordStuff) {
       textToSend = "<@" + discordStuff[2] + ">; an error occured while RTBF'ing `" + user + "`; `" + returnedData.Error.Message + "`"
     }
 
-    var dataToSend = [
+    let dataToSend = [
       {
         MessageTo: "discordbot.js",
         Type: "Message",
@@ -204,10 +204,10 @@ function sleep(ms) {
 }
 
 async function webhook(body, response) {
-  var responseBody = []
+  let responseBody = []
 
   function makeResponse(bool, message, id, payload) {
-    var theResponse = {
+    let theResponse = {
       id: id,
       status: bool ? 200 : 400,
       responseStatus: bool ? 'OK' : 'BAD REQUEST',
@@ -215,8 +215,8 @@ async function webhook(body, response) {
       payload: payload,
     }
 
-    //var arraylength = responseBody.length
-    //var newResponse = { ...theResponse }
+    //let arraylength = responseBody.length
+    //let newResponse = { ...theResponse }
     //newResponse.message = message
     //newResponse.id = id
     //newResponse.payload = { ...payload }
@@ -224,7 +224,7 @@ async function webhook(body, response) {
     //responseBody[arraylength + 1] = newResponse
   }
 
-  var payload = body.payload //requests will be sent every 2 seconds, so they'll be in a dictionary called payload
+  let payload = body.payload //requests will be sent every 2 seconds, so they'll be in a dictionary called payload
 
   for (const [, value] of Object.entries(payload)) {
     const payload2 = value.payload
@@ -255,7 +255,7 @@ async function webhook(body, response) {
       }
 
       case "serverSyncResponse": {
-        var newSyncResponse = {
+        let newSyncResponse = {
           UserId: payload2.UserId,
           Outfits: payload2.Outfits,
           ToGame: payload2.ToGame, //NOT equal to the same game
@@ -268,7 +268,7 @@ async function webhook(body, response) {
       }
 
       case "newOutfitCreated": {
-        var outfitId = payload2.OutfitId
+        let outfitId = payload2.OutfitId
 
         const existingIndex = pendingNewOutfits.findIndex(response => response.OutfitId === outfitId);
 
@@ -311,27 +311,27 @@ async function webhook(body, response) {
       };
 
       case "moderation": {
-        var requesttype = payload2.requestType
+        let requesttype = payload2.requestType
         switch (requesttype) {
           case "modcall": {
             //console.log(payload)       
-            var modcallpayload = payload2.payload
-            var reporteduser = modcallpayload.reporteduser //the user that as reported
-            var reportinguser = modcallpayload.reportinguser //the user that reported
-            var reportreason = modcallpayload.reportreason //the reason for reporting
-            //var isFlagged = modcallpayload.isFlagged
-            var game = modcallpayload.game //used to indicate the game
-            var placeid = modcallpayload.placeid
-            var jobid = modcallpayload.jobid
-            //var suspicionpercent = modcallpayload.suspicionpercent
-            //var reportdetails = modcallpayload.reportdetails //which mod joined
-            var reportingusername
-            var reportinguserid
-            var reportedusername
-            var reporteduserid
-            var gamename
-            //var gamekeyname
-            //var gameid
+            let modcallpayload = payload2.payload
+            let reporteduser = modcallpayload.reporteduser //the user that as reported
+            let reportinguser = modcallpayload.reportinguser //the user that reported
+            let reportreason = modcallpayload.reportreason //the reason for reporting
+            //let isFlagged = modcallpayload.isFlagged
+            let game = modcallpayload.game //used to indicate the game
+            let placeid = modcallpayload.placeid
+            let jobid = modcallpayload.jobid
+            //let suspicionpercent = modcallpayload.suspicionpercent
+            //let reportdetails = modcallpayload.reportdetails //which mod joined
+            let reportingusername
+            let reportinguserid
+            let reportedusername
+            let reporteduserid
+            let gamename
+            //let gamekeyname
+            //let gameid
 
             for (const [key, value] of Object.entries(reportinguser)) {
               reportingusername = value
@@ -354,7 +354,7 @@ async function webhook(body, response) {
             shared.addToCacheUsernameByUserID(reportinguserid, reportingusername);
             shared.addToCacheUserIDByUsername(reportingusername, reportinguserid);
 
-            var newEmbed = {
+            let newEmbed = {
               ["title"]: ":loudspeaker: Modcall",
               ["footer"]: defaultFooter,
               ["image"]: await shared.getRobloxAvatarPic(reporteduserid, imageSize, "avatar"),
@@ -375,7 +375,7 @@ async function webhook(body, response) {
               ]
             }
 
-            var dataToSend = [
+            let dataToSend = [
               {
                 MessageTo: "discordbot.js",
                 Type: "Embed",
@@ -397,24 +397,24 @@ async function webhook(body, response) {
             const game = modcallpayload.game //used to indicate the game
             const commands = modcallpayload.commands
             const jobid = modcallpayload.jobid
-            //var reportdetails = modcallpayload.reportdetails //which mod joined
+            //let reportdetails = modcallpayload.reportdetails //which mod joined
 
-            var text = ""
+            let text = ""
             let gamename
-            //var gameid
+            //let gameid
 
             for (const [, value] of Object.entries(game)) {
               gamename = value
             }
 
-            var brokenLoop = -1
+            let brokenLoop = -1
             for (const [key, value] of Object.entries(commands)) {
-              var playerName = value[0]
+              let playerName = value[0]
               if ((playerName == null || playerName == undefined || playerName == "") && value[2] != null && value[2] != undefined) {
                 playerName = await shared.getRobloxUsername(value[2])
               }
 
-              var tempText = text + "**[" + playerName + "]** " + value[1] + "\n"
+              let tempText = text + "**[" + playerName + "]** " + value[1] + "\n"
               if (tempText.length > 1024) {
                 brokenLoop = key
                 break;
@@ -471,10 +471,10 @@ async function webhook(body, response) {
             const caseNum = modcallpayload.case
             const reason = modcallpayload.reason
             const extras = modcallpayload.extras
-            //var reportdetails = modcallpayload.reportdetails //which mod joined
+            //let reportdetails = modcallpayload.reportdetails //which mod joined
 
             let gamename
-            //var gameid
+            //let gameid
 
             for (const [, value] of Object.entries(game)) {
               gamename = value
@@ -553,7 +553,7 @@ async function webhook(body, response) {
     let currentOutfitOrders = 0
 
     if (body.Capabilities["OutfitModerationToolsHOTFIX1"]) {
-      var remaining = []
+      let remaining = []
 
       for (const message of QueuedMessages) {
         if (message.gameId == body.FromGame && (message.messageType == "outfitDeleteRequest" || message.messageType == "outfitsLookupRequest") && currentOutfitOrders < maximumOutfitOrders) {
@@ -590,8 +590,8 @@ async function webhook(body, response) {
 }
 
 setInterval(() => {
-  var syncRequests = pendingSyncingRequests.MZRPG.length + pendingSyncingRequests.MZRPGTEMP.length
-  var syncResponses = pendingSyncingResponses.MZRPG.length + pendingSyncingResponses.MZRPGTEMP.length
+  let syncRequests = pendingSyncingRequests.MZRPG.length + pendingSyncingRequests.MZRPGTEMP.length
+  let syncResponses = pendingSyncingResponses.MZRPG.length + pendingSyncingResponses.MZRPGTEMP.length
 
   if (syncRequests > 0 || syncResponses > 0) {
     const now = new Date();
@@ -632,22 +632,23 @@ setInterval(async () => {
     }
 
     while (pendingNewOutfits.length > 0) {
-      var timeStart = Date.now();
-      var payload2 = pendingNewOutfits.shift();
+      let timeStart = Date.now();
+      let payload2 = pendingNewOutfits.shift();
+      //console.log(payload2)
+      let outfitName = payload2.OutfitName;
+      let outfitId = payload2.OutfitId;
+      let assets = payload2.OutfitAssets;
 
-      var outfitName = payload2.OutfitName;
-      var outfitId = payload2.OutfitId;
-      var assets = payload2.OutfitAssets;
+      let isOutfitPrivate = payload2.IsOutfitPrivate ? "Yes" : "No";
+      let userId = payload2.UserId;
+      let username = payload2.Username;
 
-      var isOutfitPrivate = payload2.IsOutfitPrivate ? "Yes" : "No";
-      var userId = payload2.UserId;
-      var username = payload2.Username;
+      let isLookedUpOutfit = payload2.LookedUp
+      let lookedUpOriginChannel = payload2.LookedUpOriginChannel
+      let flagReason = payload2.FlagReason
 
-      var isLookedUpOutfit = payload2.LookedUp
-      var lookedUpOriginChannel = payload2.LookedUpOriginChannel
-
-      var text = "";
-      var brokenLoop = false;
+      let text = "";
+      let brokenLoop = false;
 
       shared.addToCacheUsernameByUserID(userId, username);
       shared.addToCacheUserIDByUsername(username, userId);
@@ -661,7 +662,7 @@ setInterval(async () => {
       if (requested) await sleep(1000);
 
       for (const value of Object.values(assets)) {
-        var tempText = text + "- [" + value[0] + "](https://www.roblox.com/catalog/" + value[1] + "/)\n";
+        let tempText = text + "- [" + value[0] + "](https://www.roblox.com/catalog/" + value[1] + "/)\n";
         if (tempText.length > 1024) {
           brokenLoop = true;
           break;
@@ -670,23 +671,29 @@ setInterval(async () => {
         }
       }
 
-      var timeEnd = Date.now();
+      let timeEnd = Date.now();
 
-      var chosenChannel
+      let chosenChannel;
 
-      if (!isLookedUpOutfit) {
-        currentOutfitChannel += 1;
-
-        if (poolOfOutfitChannels[currentOutfitChannel] === undefined) {
-          currentOutfitChannel = 0;
-        }
-
-        chosenChannel = poolOfOutfitChannels[currentOutfitChannel]
+      if (flagReason != undefined && flagReason != null) {
+        chosenChannel = "1550483616730185820"
       } else {
-        chosenChannel = lookedUpOriginChannel
+        if (!isLookedUpOutfit) {
+          currentOutfitChannel += 1;
+
+          if (poolOfOutfitChannels[currentOutfitChannel] === undefined) {
+            currentOutfitChannel = 0;
+          }
+
+          chosenChannel = poolOfOutfitChannels[currentOutfitChannel]
+        } else {
+          chosenChannel = lookedUpOriginChannel
+        }
       }
 
-      var newEmbed = {
+
+
+      let newEmbed = {
         title: ":shirt: New Outfit",
         footer: defaultFooter + " • Took " + (timeEnd - timeStart) + "ms",
         thumbnail: await shared.getRobloxAvatarPic(userId, 150, "avatar-headshot"),
@@ -705,12 +712,15 @@ setInterval(async () => {
         newEmbed.fields.push({ name: ":warning: Warning", value: "Failed to load one or more images." });
       }
 
-      var textToSend = "`" + outfitName + "` by [" + username + "](https://www.roblox.com/users/" + userId + "/profile) (" + userId + ")"
+      let textToSend = "`" + outfitName + "` by [" + username + "](https://www.roblox.com/users/" + userId + "/profile) (" + userId + ")"
       if (payload2.OutfitNum != undefined && payload2.OutfitNum == payload2.MaxNum) {
         textToSend = "# LAST OUTFIT\n" + textToSend
       }
+      if (flagReason != undefined && flagReason != null && flagReason != "") {
+        textToSend = "# FLAGGED: " + flagReason + "\n" + textToSend
+      }
 
-      var dataToSend = [
+      let dataToSend = [
         {
           MessageTo: "discordbot.js",
           Type: "Embed",

@@ -9,10 +9,10 @@ var defaultFooter = "Skynet Clans • Version " + process.env.VERSION + " • Ho
 var imageSize = process.env.USEHIGHQUALITYIMAGES == "true" ? 420 : 150
 
 async function webhook(body, response) {
-  var responseBody = []
+  let responseBody = []
 
   function makeResponse(bool, message, id, payload) {
-    var theResponse = {
+    let theResponse = {
       id: id,
       status: bool ? 200 : 400,
       responseStatus: bool ? 'OK' : 'BAD REQUEST',
@@ -20,8 +20,8 @@ async function webhook(body, response) {
       payload: payload,
     }
 
-    //var arraylength = responseBody.length
-    //var newResponse = { ...theResponse }
+    //let arraylength = responseBody.length
+    //let newResponse = { ...theResponse }
     //newResponse.message = message
     //newResponse.id = id
     //newResponse.payload = { ...payload }
@@ -29,12 +29,12 @@ async function webhook(body, response) {
     //responseBody[arraylength + 1] = newResponse
   }
 
-  var payload = body.payload //requests will be sent every 2 seconds, so they'll be in a dictionary called payload
-  for (var [, value] of Object.entries(payload)) {
+  let payload = body.payload //requests will be sent every 2 seconds, so they'll be in a dictionary called payload
+  for (const [, value] of Object.entries(payload)) {
     //if (key == "requestType") {
     //    console.log(value)
     //}
-    var payload2 = value.payload
+    let payload2 = value.payload
     switch (value.requestType) {
       case "heartbeat": {
         makeResponse(true, "", value.id, {})
@@ -42,7 +42,7 @@ async function webhook(body, response) {
       }
 
       case "moderation": {
-        var requesttype = payload2.requestType
+        let requesttype = payload2.requestType
         switch (requesttype) {
           case "modcall": {
             //console.log(payload)       
@@ -98,7 +98,7 @@ async function webhook(body, response) {
             shared.addToCacheUsernameByUserID(reportinguserid, reportingusername);
             shared.addToCacheUserIDByUsername(reportingusername, reportinguserid);
 
-            var newEmbed = {
+            let newEmbed = {
               ["title"]: ":loudspeaker: Modcall",
               ["footer"]: defaultFooter,
               ["image"]: await shared.getRobloxAvatarPic(reporteduserid, imageSize, "avatar"),
@@ -119,7 +119,7 @@ async function webhook(body, response) {
               ]
             }
 
-            var dataToSend = [
+            let dataToSend = [
               {
                 MessageTo: "discordbot.js",
                 Type: "Embed",
@@ -142,7 +142,7 @@ async function webhook(body, response) {
             const game = modcallpayload.game //used to indicate the game
             const commands = modcallpayload.commands
             const jobid = modcallpayload.jobid
-            //var reportdetails = modcallpayload.reportdetails //which mod joined
+            //let reportdetails = modcallpayload.reportdetails //which mod joined
 
             let text = ""
             let gamename
@@ -216,7 +216,7 @@ async function webhook(body, response) {
             const caseNum = modcallpayload.case
             const reason = modcallpayload.reason
             const extras = modcallpayload.extras
-            //var reportdetails = modcallpayload.reportdetails //which mod joined
+            //let reportdetails = modcallpayload.reportdetails //which mod joined
 
             let gamename
             //let gameid
@@ -281,7 +281,7 @@ async function webhook(body, response) {
             const suspiciondetails = modcallpayload.suspiciondetails
             const game = modcallpayload.game //used to indicate the game
             const jobid = modcallpayload.jobid
-            //var reportdetails = modcallpayload.reportdetails //which mod joined
+            //let reportdetails = modcallpayload.reportdetails //which mod joined
 
             let reportedusername
             let reporteduserid

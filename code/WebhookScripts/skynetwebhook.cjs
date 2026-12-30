@@ -9,12 +9,12 @@ var defaultFooter = "Skynet Clans • Version " + process.env.VERSION + " • Ho
 
 async function webhook(body, response) {
   if (body.requesttype.toLowerCase() == "feedback") {
-    var username = body.username
-    var displayname = body.displayname
-    var userid = body.userid
-    var originalfeedbackmessage = body.originalfeedbackmessage
-    var game = body.game
-    var onmobile = body.onmobile
+    let username = body.username
+    let displayname = body.displayname
+    let userid = body.userid
+    let originalfeedbackmessage = body.originalfeedbackmessage
+    let game = body.game
+    let onmobile = body.onmobile
     const missing = Object.entries(body).find(([key, value]) =>
       key !== "feedbackmessage" && key !== "originalfeedbackmessage" && value == null
     )
@@ -32,9 +32,9 @@ async function webhook(body, response) {
     shared.addToCacheUsernameByUserID(userid, username);
     shared.addToCacheUserIDByUsername(username, userid);
 
-    var channeltosend
-    var gamename
-    var mobilestatus
+    let channeltosend
+    let gamename
+    let mobilestatus
 
     if (game == "ACSGroundsV1") {
       channeltosend = "738407389669097492"
@@ -56,7 +56,7 @@ async function webhook(body, response) {
       mobilestatus = "No"
     }
 
-    var dataToSend = [
+    let dataToSend = [
       {
         MessageTo: "discordbot.js",
         Type: "Embed",
