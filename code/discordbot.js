@@ -516,6 +516,13 @@ async function runCommand(message, lineContent, reply) {
 
         case "seriousrp": {
             if (message.guildId != "1540111553456504912") return;
+            let userId;
+
+            if (args[1] == null) {
+                userId = message.author.displayName;
+            } else {
+                userId = args[1];
+            }
 
             let dataToSend = [{
                 MessageTo: "webhook.js",
@@ -523,12 +530,12 @@ async function runCommand(message, lineContent, reply) {
                 Payload: {
                     ServerToSendTo: "1540111553456504912",
                     OriginalChannelId: message.channel.id,
-                    Arguements: [message.author.displayName, message.author.id]
+                    Arguements: [userId, message.author.id]
                 },
             }];
             shareData(dataToSend);
 
-            await reply("Queued SeriousRP request for user `" + message.author.displayName + "`, it may take up to 5 minutes to receive a response!");
+            await reply("Queued SeriousRP request for user `" + userId + "`, it may take up to 5 minutes to receive a response!");
             break;
         }
 
