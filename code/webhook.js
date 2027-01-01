@@ -859,6 +859,16 @@ async function handleSharedData(data) {
         break;
       }
 
+      case "MZRPGSeriousRPRequest": {
+        let userId = data.Payload.Arguements[0]
+        let discordUserId = data.Payload.Arguements[1]
+        let serverId = data.Payload.ServerToSendTo
+        let channelId = data.Payload.OriginalChannelId
+
+        gotExports.mzrpgwebhook.SeriousRPRequest(userId, [serverId, channelId, discordUserId])
+        break;
+      }
+
       case "MZRPGRTBFRequest": {
         let userId = data.Payload.Arguements[0]
         let serverId = data.Payload.ServerToSendTo

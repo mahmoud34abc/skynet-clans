@@ -147,6 +147,59 @@ async function OutfitsLookupRequest(user, discordStuff, ownedOutfitsOnly) {
   })
 }
 
+async function SeriousRPRequest(user, discordStuff) {
+  let userName
+  let userId
+
+  //console.log(user, discordStuff)
+  if (shared.getUserType(user) == "userId") {
+    userId = user
+    userName = await shared.getRobloxUsername(user)
+  } else {
+    userName = user
+    userId = await shared.getRobloxUserId(user)
+  }
+
+  //console.log(userName, userId)
+
+  if (userId == null || userId === "#HTTPERROR" || userId === "#USERNOTFOUND" || userName == null || userName === "N/A") {
+    //console.log(discordStuff[0], discordStuff[1])
+    shared.shareData([{
+      MessageTo: "discordbot.js",
+      Type: "Message",
+      Payload: {
+        ServerToSendTo: discordStuff[0],
+        ChannelToSendTo: discordStuff[1],
+        Message: "<@" + discordStuff[2] + "> Your roblox user was not found, please verify or ask to be verified by staff."
+      },
+    }])
+    return
+  }
+
+  let id = makeAwaitingResponse(discordStuff, (returnedData) => {
+    if (returnedData.Success) {
+      let dataToSend = [
+        {
+          MessageTo: "discordbot.js",
+          Type: "Message",
+          Payload: {
+            ServerToSendTo: discordStuff[0],
+            ChannelToSendTo: discordStuff[1],
+            Message: "<@" + discordStuff[2] + "> verified successfully! You may now join the SeriousRP server.",
+          },
+        }
+      ]
+
+    shared.shareData(dataToSend)
+  }})
+
+  QueuedMessages.push({
+    gameId: "MZRPG",
+    messageType: "seriousRP",
+    payload: { UserId: userId, ReturnID: id, },
+  })
+}
+
 function AssetBlockAdd(assetId, discordStuff) {
   let id = makeAwaitingResponse(discordStuff, "<@" + discordStuff[2] + ">; successfully added asset `" + assetId + "` to blocklist!")
 
@@ -192,6 +245,7 @@ function RTBFRequest(user, discordStuff) {
 const gotExports = {
   OutfitDeleteRequest: OutfitDeleteRequest,
   OutfitsLookupRequest: OutfitsLookupRequest,
+  SeriousRPRequest: SeriousRPRequest,
   AssetBlockAdd: AssetBlockAdd,
   RTBFRequest: RTBFRequest,
   GetPendingOutfitsCount: function () {
@@ -293,6 +347,15 @@ async function webhook(body, response) {
       };
 
       case "outfitDeleteResponse": {
+        //console.log("oi", payload2, QueuedMessages)
+        if (AwaitingResponses.has(payload2.ReturnID)) {
+          AwaitingResponses.get(payload2.ReturnID)(payload2)
+          AwaitingResponses.delete(payload2.ReturnID)
+        }
+        break;
+      };
+
+      case "seriousRPResponse": {
         //console.log("oi", payload2, QueuedMessages)
         if (AwaitingResponses.has(payload2.ReturnID)) {
           AwaitingResponses.get(payload2.ReturnID)(payload2)
@@ -573,6 +636,21 @@ async function webhook(body, response) {
 
       for (const message of QueuedMessages) {
         if (message.gameId == body.FromGame && message.messageType == "rtbfRequest") {
+          makeResponse(true, message.messageType, -1, message.payload)
+        } else {
+          remaining.push(message)
+        }
+      }
+
+      QueuedMessages.length = 0
+      QueuedMessages.push(...remaining)
+    }
+
+    if (body.Capabilities["SeriousRP"]) {
+      let remaining = []
+
+      for (const message of QueuedMessages) {
+        if (message.gameId == body.FromGame && message.messageType == "seriousRP") {
           makeResponse(true, message.messageType, -1, message.payload)
         } else {
           remaining.push(message)

@@ -317,7 +317,7 @@ async function sendMessageTyping(Channel, isTest) {
 
 //}
 
-async function runSingleCommand(message, lineContent, reply) {
+async function runCommand(message, lineContent, reply) {
     let member = message.member;
     let messageContent = lineContent;
 
@@ -514,6 +514,24 @@ async function runSingleCommand(message, lineContent, reply) {
             break;
         }
 
+        case "seriousrp": {
+            if (message.guildId != "1540111553456504912") return;
+
+            let dataToSend = [{
+                MessageTo: "webhook.js",
+                Type: "MZRPGSeriousRPRequest",
+                Payload: {
+                    ServerToSendTo: "1540111553456504912",
+                    OriginalChannelId: message.channel.id,
+                    Arguements: [message.author.displayName, message.author.id]
+                },
+            }];
+            shareData(dataToSend);
+
+            await reply("Queued SeriousRP request for user `" + message.author.displayName + "`, it may take up to 5 minutes to receive a response!");
+            break;
+        }
+
         case "blockasset": {
             let bypass = true;
             if (bypass) break;
@@ -634,7 +652,7 @@ async function messageHandler(message) {
         };
 
         try {
-            await runSingleCommand(message, line, reply);
+            await runCommand(message, line, reply);
         } catch (err) {
             console.warn(`Error in command "${line}":`, err);
             await reply(":x: An error occurred while processing this command.");
