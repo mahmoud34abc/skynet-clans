@@ -317,42 +317,26 @@ async function sendMessageTyping(Channel, isTest) {
 
 //}
 
-async function messageHandler(message) {
-    let member = message.member
-    let messageContent = message.content
+async function runSingleCommand(message, lineContent, reply) {
+    let member = message.member;
+    let messageContent = lineContent;
 
     let args = messageContent.trim().split(/ +/g);
     let cmd = args[0].slice(botPrefix.length).toLowerCase();
 
     switch (cmd) {
         case "gameban": {
-            let allowedRoles = ["719857755036581908", "719857778675417098", "727939786815569981", "1282069297186865152", "1291525088159727737", "720057768459108425"]
-            //let allowedRoles = []
-            let allowed = false
-
-            for (const roleId of allowedRoles) {
-                if (member.roles.cache.has(roleId)) {
-                    allowed = true
-                    break
-                }
-            }
+            let allowedRoles = ["719857755036581908", "719857778675417098", "727939786815569981", "1282069297186865152", "1291525088159727737", "720057768459108425"];
+            let allowed = allowedRoles.some(roleId => member.roles.cache.has(roleId));
 
             if (allowed !== true) {
-                sendMessage(client, {
-                    guildId: message.guild.id,
-                    channelId: message.channel.id,
-                    content: "You do not have permission to use this command!",
-                })
-                return
+                await reply("You do not have permission to use this command!");
+                return;
             }
 
-            if (args[1] == null | args[2] == null | args[3] == null) {
-                sendMessage(client, {
-                    guildId: message.guild.id,
-                    channelId: message.channel.id,
-                    content: "Missing arguements! `[c!gameban <userId/userName> <gameName> <banType> [banReason>]`"
-                })
-                return
+            if (args[1] == null || args[2] == null || args[3] == null) {
+                await reply("Missing arguements! `[c!gameban <userId/userName> <gameName> <banType> [banReason>]`");
+                return;
             }
 
             let raw = args[3].toLowerCase();
@@ -371,21 +355,8 @@ async function messageHandler(message) {
                 args[3] = value.toString() + "s";
             }
 
-            let banReason = ""
-            let skip = 0
-            for (const word of args) {
-                if (skip > 3) {
-                    //console.log(word);
-                    banReason = banReason + word + " "
-                }
-                skip = skip + 1
-            }
-
-            if (banReason == "") {
-                banReason = "No reason provided"
-            }
-
-            let issuedBy = member.displayName + " (" + member.user.id + ")"
+            let banReason = args.slice(4).join(" ") || "No reason provided";
+            let issuedBy = member.displayName + " (" + member.user.id + ")";
 
             let dataToSend = [{
                 MessageTo: "webhook.js",
@@ -395,42 +366,25 @@ async function messageHandler(message) {
                     OriginalChannelId: message.channel.id,
                     Arguements: [args[1], args[2], args[3], banReason, issuedBy]
                 },
-            }]
-            shareData(dataToSend)
+            }];
+            shareData(dataToSend);
 
-            //performOpenCloudBan(args[1], "phoenix", args[3], banReason, issuedBy)
-            //await message.channel.send(":clock3: Sending to ROBLOX...")
             await sendMessageTyping(message.channel);
             break;
         }
 
         case "viewban": {
-            let allowedRoles = ["726746155970461769", "727940388765040650", "719857755036581908", "719857778675417098", "727939786815569981", "1282069297186865152", "1291525088159727737", "720057768459108425"]
-            //let allowedRoles = []
-            let allowed = false
-            for (let roleId of allowedRoles) {
-                if (member.roles.cache.has(roleId)) {
-                    allowed = true
-                    break
-                }
-            }
+            let allowedRoles = ["726746155970461769", "727940388765040650", "719857755036581908", "719857778675417098", "727939786815569981", "1282069297186865152", "1291525088159727737", "720057768459108425"];
+            let allowed = allowedRoles.some(roleId => member.roles.cache.has(roleId));
 
             if (allowed !== true) {
-                sendMessage(client, {
-                    guildId: message.guild.id,
-                    channelId: message.channel.id,
-                    content: "You do not have permission to use this command!"
-                });
-                return
+                await reply("You do not have permission to use this command!");
+                return;
             }
 
             if (args[1] == null) {
-                sendMessage(client, {
-                    guildId: message.guild.id,
-                    channelId: message.channel.id,
-                    content: "Missing arguements! `c!viewban <userId/userName> <gameName>`"
-                });
-                return
+                await reply("Missing arguements! `c!viewban <userId/userName> <gameName>`");
+                return;
             }
 
             let dataToSend = [{
@@ -441,12 +395,10 @@ async function messageHandler(message) {
                     OriginalChannelId: message.channel.id,
                     Arguements: [args[1], args[2]]
                 },
-            }]
-            shareData(dataToSend)
+            }];
+            shareData(dataToSend);
 
-            //performOpenCloudBan(args[1], "phoenix", args[3], banReason, issuedBy)
-            //await message.channel.send(":clock3: Fetching from ROBLOX...")
-            sendMessageTyping(message.channel);
+            await sendMessageTyping(message.channel);
             break;
         }
 
@@ -461,14 +413,10 @@ async function messageHandler(message) {
                         Arguements: {},
                     },
                 },
-            }]
+            }];
 
-            shareData(dataToSend)
-            sendMessage(client, {
-                guildId: message.guild.id,
-                channelId: message.channel.id,
-                content: ":clock3: Sending command to game.. This may take a while."
-            })
+            shareData(dataToSend);
+            await reply(":clock3: Sending command to game.. This may take a while.");
             break;
         }
 
@@ -487,49 +435,26 @@ async function messageHandler(message) {
                         },
                     },
                 },
-            }]
+            }];
 
-            shareData(dataToSend)
-            sendMessage(client, {
-                guildId: message.guild.id,
-                channelId: message.channel.id,
-                content: ":clock3: Sending global adonis command to game.. This may take a while."
-            })
+            shareData(dataToSend);
+            await reply(":clock3: Sending global adonis command to game.. This may take a while.");
             break;
         }
 
         case "deleteoutfit": {
-            let allowedRoles = ["1543230108125372557"]
-            //let allowedRoles = []
-            let allowed = false
+            let allowedRoles = ["1543230108125372557"];
+            if (message.guildId != "1540111553456504912") return;
 
-            if (message.guildId != "1540111553456504912") {
-                return
-            }
-
-            for (let roleId of allowedRoles) {
-                if (member.roles.cache.has(roleId)) {
-                    allowed = true
-                    break
-                }
-            }
-
+            let allowed = allowedRoles.some(roleId => member.roles.cache.has(roleId));
             if (allowed !== true) {
-                sendMessage(client, {
-                    guildId: message.guild.id,
-                    channelId: message.channel.id,
-                    content: "You do not have permission to use this command!"
-                })
-                return
+                await reply("You do not have permission to use this command!");
+                return;
             }
 
             if (args[1] == null) {
-                sendMessage(client, {
-                    guildId: message.guild.id,
-                    channelId: message.channel.id,
-                    content: "Missing arguements! `c!deleteoutfit <outfitId>`"
-                })
-                return
+                await reply("Missing arguements! `c!deleteoutfit <outfitId>`");
+                return;
             }
 
             let dataToSend = [{
@@ -540,63 +465,38 @@ async function messageHandler(message) {
                     OriginalChannelId: message.channel.id,
                     Arguements: [args[1], message.author.id]
                 },
-            }]
-            shareData(dataToSend)
+            }];
+            shareData(dataToSend);
 
-            //performOpenCloudBan(args[1], "phoenix", args[3], banReason, issuedBy)
-            //await message.channel.send(":clock3: Fetching from ROBLOX...")
-            sendMessage(client, {
-                guildId: message.guild.id,
-                channelId: message.channel.id,
-                content: "Queued delete for `" + args[1] + "`, it may take up to 5 minutes to receive a response!"
-            })
+            await reply("Queued delete for `" + args[1] + "`, it may take up to 5 minutes to receive a response!");
             break;
         }
 
         case "lookupuseroutfits": {
-            let allowedRoles = ["1543230108125372557"]
-            //let allowedRoles = []
-            let allowed = false
+            let allowedRoles = ["1543230108125372557"];
+            if (message.guildId != "1540111553456504912") return;
 
-            if (message.guildId != "1540111553456504912") {
-                return
-            }
-
-            for (let roleId of allowedRoles) {
-                if (member.roles.cache.has(roleId)) {
-                    allowed = true
-                    break
-                }
-            }
-
+            let allowed = allowedRoles.some(roleId => member.roles.cache.has(roleId));
             if (allowed !== true) {
-                sendMessage(client, {
-                    guildId: message.guild.id,
-                    channelId: message.channel.id,
-                    content: "You do not have permission to use this command!"
-                })
-                return
+                await reply("You do not have permission to use this command!");
+                return;
             }
 
             if (args[1] == null) {
-                sendMessage(client, {
-                    guildId: message.guild.id,
-                    channelId: message.channel.id,
-                    content: "Missing arguements! `c!lookupuseroutfits <userId/userName>`"
-                })
-                return
+                await reply("Missing arguements! `c!lookupuseroutfits <userId/userName>`");
+                return;
             }
 
-            let ownedOutfitsOnly = false
-            let firstLetter = "f"
+            let ownedOutfitsOnly = false;
+            let firstLetter = "f";
 
             if (args[2] !== null && args[2] !== undefined) {
-                args[2] = args[2].toLowerCase()
-                firstLetter = args[2].charAt(0)
+                args[2] = args[2].toLowerCase();
+                firstLetter = args[2].charAt(0);
             }
 
             if (firstLetter == "t" || firstLetter == "o" || (args[2] !== null && args[2] !== undefined && (args[2].toLowerCase() == "owned" || args[2].toLowerCase() == "true"))) {
-                ownedOutfitsOnly = true
+                ownedOutfitsOnly = true;
             }
 
             let dataToSend = [{
@@ -607,112 +507,33 @@ async function messageHandler(message) {
                     OriginalChannelId: message.channel.id,
                     Arguements: [args[1], message.author.id, ownedOutfitsOnly]
                 },
-            }]
-            shareData(dataToSend)
+            }];
+            shareData(dataToSend);
 
-            //performOpenCloudBan(args[1], "phoenix", args[3], banReason, issuedBy)
-            //await message.channel.send(":clock3: Fetching from ROBLOX...")
-            sendMessage(client, {
-                guildId: message.guild.id,
-                channelId: message.channel.id,
-                content: "Queued outfits lookup for user `" + args[1] + "` with `ownedOutfitsOnly` set to `" + ownedOutfitsOnly + "`.\nIt may take up to 5 minutes to receive a response!"
-            }
-            )
+            await reply("Queued outfits lookup for user `" + args[1] + "` with `ownedOutfitsOnly` set to `" + ownedOutfitsOnly + "`.\nIt may take up to 5 minutes to receive a response!");
             break;
         }
 
         case "blockasset": {
-            let bypass = true
-            if (bypass) {
-                break;
-            }
+            let bypass = true;
+            if (bypass) break;
 
-            let allowedRoles = ["1543230108125372557"]
-            //let allowedRoles = []
-            let allowed = false
-
-            if (message.guildId != "1540111553456504912") {
-                return
-            }
-
-            for (let roleId of allowedRoles) {
-                if (member.roles.cache.has(roleId)) {
-                    allowed = true
-                    break
-                }
-            }
-
-            if (allowed !== true) {
-                sendMessage(client, {
-                    guildId: message.guild.id,
-                    channelId: message.channel.id,
-                    content: "You do not have permission to use this command!"
-                })
-                return
-            }
-
-            if (args[1] == null) {
-                sendMessage(client, {
-                    guildId: message.guild.id,
-                    channelId: message.channel.id,
-                    content: "Missing arguements! `c!blockasset <assetId>`"
-                })
-                return
-            }
-
-            let dataToSend = [{
-                MessageTo: "webhook.js",
-                Type: "MZRPGAssetBlockAdd",
-                Payload: {
-                    ServerToSendTo: "1540111553456504912",
-                    OriginalChannelId: message.channel.id,
-                    Arguements: [args[1], message.author.id]
-                },
-            }]
-            shareData(dataToSend)
-
-            //performOpenCloudBan(args[1], "phoenix", args[3], banReason, issuedBy)
-            //await message.channel.send(":clock3: Fetching from ROBLOX...")
-            sendMessage(client, {
-                guildId: message.guild.id,
-                channelId: message.channel.id,
-                content: "Queued asset block for `" + args[1] + "`, it may take up to 5 minutes to receive a response!"
-            })
             break;
         }
 
         case "rtbf": {
-            let allowedRoles = ["1543230520186642462"]
-            //let allowedRoles = []
-            let allowed = false
+            let allowedRoles = ["1543230520186642462"];
+            if (message.guildId != "1540111553456504912") return;
 
-            if (message.guildId != "1540111553456504912") {
-                return
-            }
-
-            for (let roleId of allowedRoles) {
-                if (member.roles.cache.has(roleId)) {
-                    allowed = true
-                    break
-                }
-            }
-
+            let allowed = allowedRoles.some(roleId => member.roles.cache.has(roleId));
             if (allowed !== true) {
-                sendMessage(client, {
-                    guildId: message.guild.id,
-                    channelId: message.channel.id,
-                    content: "You do not have permission to use this command!"
-                })
-                return
+                await reply("You do not have permission to use this command!");
+                return;
             }
 
             if (args[1] == null) {
-                sendMessage(client, {
-                    guildId: message.guild.id,
-                    channelId: message.channel.id,
-                    content: "Missing arguements! `c!rtbf <userId>`"
-                })
-                return
+                await reply("Missing arguements! `c!rtbf <userId>`");
+                return;
             }
 
             let dataToSend = [{
@@ -723,23 +544,15 @@ async function messageHandler(message) {
                     OriginalChannelId: message.channel.id,
                     Arguements: [args[1], message.author.id]
                 },
-            }]
-            shareData(dataToSend)
+            }];
+            shareData(dataToSend);
 
-            //performOpenCloudBan(args[1], "phoenix", args[3], banReason, issuedBy)
-            //await message.channel.send(":clock3: Fetching from ROBLOX...")
-            sendMessage(client, {
-                guildId: message.guild.id,
-                channelId: message.channel.id,
-                content: "Queued RTBF request for user `" + args[1] + "`.\nIt may take up to 5 minutes to receive a response!"
-            }
-            )
+            await reply("Queued RTBF request for user `" + args[1] + "`.\nIt may take up to 5 minutes to receive a response!");
             break;
         }
 
         case "ping": {
-            let messageSendingTime = Date.now()
-            //let orgMsg = await message.channel.send({ content: ":ping_pong: Ping.."})
+            let messageSendingTime = Date.now();
             let validPing = await sendMessageTyping(message.channel);
             let messageReceivedTime = Date.now();
 
@@ -747,57 +560,94 @@ async function messageHandler(message) {
                 MessageTo: "webhook.js",
                 Type: "Ping",
                 Payload: {}
-            }]
+            }];
 
-            let frameworkSendingTime = Date.now()
-            shareData(dataToSend)
-            await WaitForMessage("Pong")
-            let frameworkReceivedTime = Date.now()
+            let frameworkSendingTime = Date.now();
+            shareData(dataToSend);
+            await WaitForMessage("Pong");
+            let frameworkReceivedTime = Date.now();
 
             dataToSend = [{
                 MessageTo: "webhook.js",
                 Type: "RobloxAPIPing"
-            }]
+            }];
 
-            shareData(dataToSend)
-            let response = await WaitForMessage("RobloxAPIPong")
-            let robloxPing = response.Payload.Ping
-            //console.log("got roblox api ping")
+            shareData(dataToSend);
+            let response = await WaitForMessage("RobloxAPIPong");
+            let robloxPing = response.Payload.Ping;
 
-            let DiscordPingLine = ""
-            let RobloxPingLine = ""
-            let FrameworkPingLine = ""
+            let DiscordPingLine = "";
+            let RobloxPingLine = "";
+            let FrameworkPingLine = "";
 
             if (message.guild.id == "1540111553456504912") {
                 dataToSend = [{
                     MessageTo: "webhook.js",
                     Type: "GetMZRPGPendingOutfitsCount"
-                }]
-                shareData(dataToSend)
-                await WaitForMessage("MZRPGPendingOutfitsCountResponse")
-                DiscordPingLine += ":shirt: Pending Outfit Notifs, Sync Requests: `" + currentMZRPGPendingOutfitsCount + "`\n\n"
+                }];
+                shareData(dataToSend);
+                await WaitForMessage("MZRPGPendingOutfitsCountResponse");
+                DiscordPingLine += ":shirt: Pending Outfit Notifs, Sync Requests: `" + currentMZRPGPendingOutfitsCount + "`\n\n";
             }
 
-            if (validPing) {
-                DiscordPingLine += ":globe_with_meridians: Discord Ping: `" + (messageReceivedTime - messageSendingTime) + "ms`"
-            } else {
-                DiscordPingLine += ":x: **Discord Ping:** `Failed; Timeout after 5s`"
-            }
+            DiscordPingLine += validPing
+                ? ":globe_with_meridians: Discord Ping: `" + (messageReceivedTime - messageSendingTime) + "ms`"
+                : ":x: **Discord Ping:** `Failed; Timeout after 5s`";
 
-            if (response.Payload.Success) {
-                RobloxPingLine += ":video_game: Roblox API Ping: `" + robloxPing + "`"
-            } else {
-                RobloxPingLine += ":x: **Roblox API Ping:** `" + robloxPing + "`"
-            }
+            RobloxPingLine += response.Payload.Success
+                ? ":video_game: Roblox API Ping: `" + robloxPing + "`"
+                : ":x: **Roblox API Ping:** `" + robloxPing + "`";
 
-            FrameworkPingLine += ":gear: Framework Ping: `" + (frameworkReceivedTime - frameworkSendingTime) + "ms`"
-            sendMessage(client, {
-                guildId: message.guild.id,
-                channelId: message.channel.id,
-                content: ":ping_pong: ..Pong!\n\n" + DiscordPingLine + "\n" + RobloxPingLine + "\n" + FrameworkPingLine + "\n-# Hosting on: " + process.env.HOSTING
-            })
+            FrameworkPingLine += ":gear: Framework Ping: `" + (frameworkReceivedTime - frameworkSendingTime) + "ms`";
+
+            await reply(":ping_pong: ..Pong!\n\n" + DiscordPingLine + "\n" + RobloxPingLine + "\n" + FrameworkPingLine + "\n-# Hosting on: " + process.env.HOSTING);
             break;
         }
+    }
+}
+
+async function messageHandler(message) {
+    const lines = message.content
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(line => line.startsWith(botPrefix));
+
+    if (lines.length === 0) return;
+
+    const isStacked = lines.length > 1;
+    const stackedResults = [];
+
+    const timeStart = Date.now();
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+
+        const reply = async (content) => {
+            if (!isStacked) {
+                return sendMessage(client, {
+                    guildId: message.guild.id,
+                    channelId: message.channel.id,
+                    content
+                });
+            } else {
+                stackedResults.push(`${content}`);
+            }
+        };
+
+        try {
+            await runSingleCommand(message, line, reply);
+        } catch (err) {
+            console.warn(`Error in command "${line}":`, err);
+            await reply(":x: An error occurred while processing this command.");
+        }
+    }
+    const timeEnd = Date.now();
+
+    if (isStacked && stackedResults.length > 0) {
+        await sendMessage(client, {
+            guildId: message.guild.id,
+            channelId: message.channel.id,
+            content: `-# Stacked commands\n${stackedResults.join("\n")}\n-# Took ${timeEnd - timeStart}ms`
+        });
     }
 }
 
